@@ -1,0 +1,6 @@
+{
+  "name": "TopoGuard-SDN",
+  "description": "Topology-Aware Graph Neural Network Security Dashboard for detecting DDoS attacks, locating attack sources, explaining alerts, and mitigating traffic in Software-Defined Networks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

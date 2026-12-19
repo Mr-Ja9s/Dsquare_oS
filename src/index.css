@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg-pure: #000000;
+  --color-panel-dark: #0A0A0A;
+  --color-panel-elevated: #111111;
+  --color-border-subtle: #1F1F1F;
+  --color-border-strong: #2C2C2C;
+
+  --color-royal-green: #0B6E4F;
+  --color-royal-green-bright: #12A06F;
+  --color-royal-red: #B01030;
+  --color-royal-red-bright: #E0203F;
+  --color-text-muted: #B5B5B5;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    letter-spacing: 0.01em;
+    color-scheme: dark;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #262626 #0a0a0a;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: #0a0a0a;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #262626;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #3a3a3a;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glow-green {
+  box-shadow: 0 0 22px -6px rgba(18, 160, 111, 0.38);
+}
+
+.glow-red {
+  box-shadow: 0 0 24px -6px rgba(224, 32, 63, 0.45);
+}
+
+@keyframes nodeDangerPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.animate-danger-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodeDangerPulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-flow-dash {
+  animation: flowDash 1.1s linear infinite;
+}
+
+.animate-flow-dash-fast {
+  animation: flowDash 0.45s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-danger-ring,
+  .animate-flow-dash,
+  .animate-flow-dash-fast {
+    animation: none;
+  }
+}
+
+@media print {
+  body {
+    background: #000000 !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

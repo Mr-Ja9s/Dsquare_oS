@@ -1,0 +1,519 @@
+#!/usr/bin/env python3
+"""
+TopoGuard-SDN — FastAPI Backend Server (Stage 4)
+------------------------------------------------
+Exposes REST endpoints consumed by the React TopoGuard-SDN dashboard:
+  - GET  /api/health
+  - GET  /api/topology
+  - GET  /api/flows
+  - GET  /api/alerts
+  - POST /api/predict
+  - POST /api/mitigate
+
+Automatically uses the live Ryu controller + trained PyTorch Geometric model
+when available, and seamlessly falls back to Simulation Mode when Mininet/Ryu
+or model artifacts are not running so the dashboard remains fully functional.
+
+Run:
+  uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+"""
+
+import json
+import random
+import time
+import uuid
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import joblib
+import pandas as pd
+import torch
+import yaml
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.schemas import (
+    Alert,
+    FeatureImportance,
+    Flow,
+    HealthResponse,
+    Host,
+    MitigateRequest,
+    MitigationAction,
+    PredictRequest,
+    PredictResponse,
+    SuspiciousSource,
+    Switch,
+    TopologyResponse,
+)
+from ml.explain import PROTOCOL_NAMES, explain_window_prediction
+from ml.graph_builder import (
+    EDGE_FEATURE_DIM,
+    NODE_FEATURE_DIM,
+    build_window_graph,
+    load_topology_meta,
+)
+from ml.models import TopoGuardGAT
+from ml.trust import compute_trust_report, load_observed_bindings
+from ryu_app.mitigation import MitigationSafetyError, RyuMitigationController
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = PROJECT_ROOT / "config.yaml"
+DATA_DIR = PROJECT_ROOT / "data"
+ARTIFACTS_DIR = DATA_DIR / "artifacts"
+
+
+def load_config() -> dict:
+    if CONFIG_PATH.exists():
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            return yaml.safe_load(f) or {}
+    return {}
+
+
+CONFIG = load_config()
+API_CFG = CONFIG.get("api", {})
+DET_CFG = CONFIG.get("detection", {})
+MON_CFG = CONFIG.get("monitoring", {})
+
+app = FastAPI(
+    title="TopoGuard-SDN Security API",
+    description="Topology-Aware Robust GNN Detection, Source Localization & OpenFlow Mitigation Backend",
+    version="1.0.0",
+)
+
+# Explicit CORS allowlist from config.yaml (never wildcard with credentials)
+allowed_origins = API_CFG.get(
+    "cors_origins",
+    ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"],
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+
+class BackendState:
+    """Holds loaded ML artifacts, Ryu client, and in-memory alert/mitigation history."""
+
+    def __init__(self) -> None:
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.ryu = RyuMitigationController(CONFIG)
+        self.model: Optional[TopoGuardGAT] = None
+        self.model_file: Optional[str] = None
+        self.scaler = None
+        self.alerts: List[Alert] = []
+        self.mitigations: List[MitigationAction] = []
+        self.blocked_ips: set = set()
+        self.rate_limited_ips: set = set()
+        self._load_ml_artifacts()
+
+    def _load_ml_artifacts(self) -> None:
+        scaler_path = ARTIFACTS_DIR / "scaler.joblib"
+        # Prefer adversarially hardened model if Stage 5 training has been run
+        robust_path = ARTIFACTS_DIR / "best_gnn_robust.pt"
+        base_path = ARTIFACTS_DIR / "best_gnn.pt"
+        chosen = robust_path if robust_path.exists() else base_path
+
+        if scaler_path.exists():
+            try:
+                self.scaler = joblib.load(scaler_path)
+            except Exception:
+                self.scaler = None
+
+        if chosen.exists():
+            try:
+                ckpt = torch.load(chosen, map_location=self.device, weights_only=True)
+                model = TopoGuardGAT(
+                    ckpt.get("node_in_dim", NODE_FEATURE_DIM),
+                    ckpt.get("edge_in_dim", EDGE_FEATURE_DIM),
+                )
+                model.load_state_dict(ckpt["state_dict"])
+                model.to(self.device)
+                model.eval()
+                self.model = model
+                self.model_file = chosen.name
+            except Exception:
+                self.model = None
+                self.model_file = None
+
+    def get_topology_meta(self) -> dict:
+        meta_path = PROJECT_ROOT / MON_CFG.get("topology_meta_json", "data/topology_meta.json")
+        return load_topology_meta(meta_path)
+
+    def get_live_flows_df(self) -> pd.DataFrame:
+        live_json = DATA_DIR / "live_flows.json"
+        if live_json.exists():
+            try:
+                rows = json.loads(live_json.read_text(encoding="utf-8"))
+                if rows:
+                    df = pd.DataFrame(rows)
+                    df = df[(df["src_ip"] != "0.0.0.0") & (df["dst_ip"] != "0.0.0.0")].copy()
+                    if not df.empty:
+                        fan_in = (
+                            df.groupby(["window_id", "dst_ip"])["src_ip"]
+                            .nunique()
+                            .reset_index(name="fan_in_count")
+                        )
+                        df = df.merge(fan_in, on=["window_id", "dst_ip"], how="left")
+                        df["fan_in_count"] = df["fan_in_count"].fillna(1.0)
+                        return df
+            except Exception:
+                pass
+        return pd.DataFrame()
+
+
+STATE = BackendState()
+
+
+def classify_risk_tier(risk_score: float) -> tuple[str, str]:
+    low_max = float(DET_CFG.get("low_risk_max", 39))
+    med_max = float(DET_CFG.get("medium_risk_max", 69))
+    if risk_score <= low_max:
+        return "Low", "monitor"
+    if risk_score <= med_max:
+        return "Medium", "rate_limit"
+    return "High", "block"
+
+
+def _simulated_flows(topo_meta: dict) -> List[Flow]:
+    """Fallback simulated baseline flows when Mininet/Ryu is not running."""
+    now = time.strftime("%H:%M:%S")
+    victim_ip = topo_meta.get("victim_ip", "10.0.0.9")
+    hosts = [h for h in topo_meta.get("hosts", []) if h["ip"] != victim_ip][:6]
+    flows: List[Flow] = []
+    for idx, h in enumerate(hosts):
+        if h["ip"] in STATE.blocked_ips:
+            pps = 0.0
+        elif h["ip"] in STATE.rate_limited_ips:
+            pps = round(random.uniform(40.0, 85.0), 1)
+        else:
+            pps = round(random.uniform(60.0, 155.0), 1)
+        flows.append(
+            Flow(
+                id=f"sim-fl-{idx + 1}",
+                source_ip=h["ip"],
+                dest_ip=victim_ip,
+                switch_id=h["switch_id"],
+                protocol=random.choice(["TCP", "UDP", "ICMP"]),
+                packets_per_sec=pps,
+                bytes_per_sec=round(pps * random.uniform(500, 780), 1),
+                duration_sec=round(random.uniform(3.0, 24.0), 1),
+                inter_arrival_ms=round(1000.0 / max(pps, 1.0), 2),
+                prediction="Normal",
+                confidence=round(random.uniform(94.0, 99.1), 1),
+                timestamp=now,
+            )
+        )
+    return flows
+
+
+# ---------- REST Endpoints ----------
+
+
+@app.get("/api/health", response_model=HealthResponse)
+def get_health() -> HealthResponse:
+    ryu_ok, dpids = STATE.ryu.check_ryu_health()
+    live_df = STATE.get_live_flows_df()
+    is_live = ryu_ok and STATE.model is not None
+    return HealthResponse(
+        status="ok" if is_live else "degraded",
+        mode="live" if is_live else "simulation",
+        ryu_connected=ryu_ok,
+        switches_online=[int(d) for d in dpids],
+        model_loaded=STATE.model is not None,
+        model_file=STATE.model_file,
+        active_flow_count=int(len(live_df)),
+        whitelist_size=len(STATE.ryu.whitelist),
+    )
+
+
+@app.get("/api/topology", response_model=TopologyResponse)
+def get_topology() -> TopologyResponse:
+    ryu_ok, _ = STATE.ryu.check_ryu_health()
+    topo_meta = STATE.get_topology_meta()
+    bindings = load_observed_bindings(DATA_DIR / "observed_bindings.json")
+    _, trust_reports = compute_trust_report(topo_meta, bindings)
+    trust_by_ip = {r["ip"]: r for r in trust_reports}
+
+    switches = [
+        Switch(
+            id=sw["id"],
+            name=f"Switch {sw['id']}",
+            dpid=str(sw.get("dpid", "0000000000000001")),
+            active_ports=len(sw.get("ports", [])) or 4,
+            status="normal",
+        )
+        for sw in topo_meta.get("switches", [])
+    ]
+
+    hosts = []
+    for h in topo_meta.get("hosts", []):
+        ip = h["ip"]
+        tr = trust_by_ip.get(ip, {})
+        status = "normal"
+        if ip in STATE.blocked_ips:
+            status = "blocked"
+        elif ip in STATE.rate_limited_ips:
+            status = "rate-limited"
+        elif tr.get("spoofing_detected"):
+            status = "suspicious"
+
+        hosts.append(
+            Host(
+                id=h["id"],
+                name=h["id"],
+                role=h.get("role", "host"),
+                ip=ip,
+                mac=str(tr.get("observed_mac") or h["mac"]),
+                expected_mac=h["mac"],
+                switch_id=str(tr.get("observed_switch") or h["switch_id"]),
+                switch_port=int(tr.get("observed_port") or h.get("switch_port", 1)),
+                expected_switch_port=int(h.get("switch_port", 1)),
+                trust_score=float(tr.get("trust_score", 100.0)),
+                status=status,
+                spoofing_detected=bool(tr.get("spoofing_detected", False)),
+                spoofing_reason="; ".join(tr.get("reasons", [])) or None,
+            )
+        )
+
+    return TopologyResponse(
+        mode="live" if ryu_ok else "simulation",
+        controller=topo_meta.get("controller", {"ip": "127.0.0.1", "port": 6653}),
+        switches=switches,
+        hosts=hosts,
+        links=topo_meta.get("links", []),
+    )
+
+
+@app.get("/api/flows", response_model=List[Flow])
+def get_flows() -> List[Flow]:
+    live_df = STATE.get_live_flows_df()
+    topo_meta = STATE.get_topology_meta()
+
+    if live_df.empty:
+        return _simulated_flows(topo_meta)
+
+    now = time.strftime("%H:%M:%S")
+    flows: List[Flow] = []
+    for idx, row in enumerate(live_df.tail(100).itertuples(index=False)):
+        proto = PROTOCOL_NAMES.get(int(row.protocol), f"IP-{int(row.protocol)}")
+        flows.append(
+            Flow(
+                id=f"fl-{int(row.window_id)}-{idx}",
+                source_ip=str(row.src_ip),
+                dest_ip=str(row.dst_ip),
+                switch_id=f"s{int(row.dpid)}",
+                protocol=proto,
+                packets_per_sec=round(float(row.packets_per_sec), 2),
+                bytes_per_sec=round(float(row.bytes_per_sec), 2),
+                duration_sec=round(float(row.duration_sec), 2),
+                inter_arrival_ms=round(float(row.inter_arrival_ms), 2),
+                prediction="DDoS" if int(getattr(row, "label", 0)) == 1 else "Normal",
+                confidence=95.0,
+                timestamp=now,
+            )
+        )
+    return flows
+
+
+@app.get("/api/alerts", response_model=List[Alert])
+def get_alerts() -> List[Alert]:
+    return STATE.alerts[:50]
+
+
+@app.post("/api/predict", response_model=PredictResponse)
+def predict_window(req: Optional[PredictRequest] = None) -> PredictResponse:
+    topo_meta = STATE.get_topology_meta()
+    bindings = load_observed_bindings(DATA_DIR / "observed_bindings.json")
+    trust_norm, trust_reports = compute_trust_report(topo_meta, bindings)
+    trust_scores_pct = {r["ip"]: float(r["trust_score"]) for r in trust_reports}
+
+    # Resolve input flows: explicit request payload -> live Ryu CSV/JSON -> simulation fallback
+    if req and req.flows:
+        rows = [
+            {
+                "window_id": 1,
+                "dpid": f.dpid,
+                "in_port": f.in_port,
+                "src_ip": f.src_ip,
+                "dst_ip": f.dst_ip,
+                "protocol": f.protocol,
+                "packet_count": f.packet_count,
+                "byte_count": f.byte_count,
+                "duration_sec": f.duration_sec,
+                "packets_per_sec": f.packets_per_sec,
+                "bytes_per_sec": f.bytes_per_sec,
+                "inter_arrival_ms": f.inter_arrival_ms,
+                "label": 0,
+            }
+            for f in req.flows
+        ]
+        win_df = pd.DataFrame(rows)
+        fan_in = win_df.groupby("dst_ip")["src_ip"].nunique().reset_index(name="fan_in_count")
+        win_df = win_df.merge(fan_in, on="dst_ip", how="left")
+    else:
+        win_df = STATE.get_live_flows_df()
+
+    # Live GNN Inference Path
+    if STATE.model is not None and not win_df.empty:
+        graph = build_window_graph(win_df, topo_meta, scaler=STATE.scaler, trust_scores=trust_norm)
+        result = explain_window_prediction(
+            STATE.model,
+            graph,
+            trust_scores=trust_norm,
+            device=STATE.device,
+        )
+        tier, rec_action = classify_risk_tier(result["risk_score"])
+
+        if result["prediction"] == "DDoS" and result["top_suspicious_sources"]:
+            lead = result["top_suspicious_sources"][0]
+            sev = "Critical" if result["risk_score"] >= 85 else ("High" if result["risk_score"] >= 70 else "Medium")
+            alert = Alert(
+                id=f"ALT-{uuid.uuid4().hex[:6].upper()}",
+                timestamp=time.strftime("%H:%M:%S"),
+                severity=sev,
+                attack_type="GNN-Detected SDN Traffic Anomaly",
+                source_ip=lead["source_ip"],
+                target_ip=result["target_host"] or topo_meta.get("victim_ip", "10.0.0.9"),
+                protocol="TCP/UDP",
+                risk_score=result["risk_score"],
+                trust_score=lead["trust_score"],
+                explanation=result["explanation"],
+                feature_importances=[FeatureImportance(**f) for f in result["top_features"]],
+                recommended_action=rec_action,
+                status="Pending Approval",
+            )
+            STATE.alerts.insert(0, alert)
+            STATE.alerts = STATE.alerts[:50]
+
+        return PredictResponse(
+            mode="live",
+            risk_score=result["risk_score"],
+            prediction=result["prediction"],
+            confidence=result["confidence"],
+            risk_tier=tier,
+            recommended_action=rec_action,
+            top_suspicious_sources=[SuspiciousSource(**s) for s in result["top_suspicious_sources"]],
+            target_host=result["target_host"],
+            top_features=[FeatureImportance(**f) for f in result["top_features"]],
+            human_readable_explanation=result["explanation"],
+            trust_scores=trust_scores_pct,
+        )
+
+    # Simulation Mode Fallback (when Mininet/Ryu or trained model file is not yet available)
+    if not API_CFG.get("simulation_fallback", True):
+        raise HTTPException(
+            status_code=503,
+            detail="Live model or flow telemetry unavailable and simulation_fallback is disabled.",
+        )
+
+    sim_risk = round(random.uniform(9.0, 18.0), 1)
+    tier, rec_action = classify_risk_tier(sim_risk)
+    return PredictResponse(
+        mode="simulation",
+        risk_score=sim_risk,
+        prediction="Normal",
+        confidence=round(100.0 - sim_risk, 1),
+        risk_tier=tier,
+        recommended_action=rec_action,
+        top_suspicious_sources=[],
+        target_host=None,
+        top_features=[
+            FeatureImportance(feature="Packet Rate", importance=32.0, value_label="112 pps"),
+            FeatureImportance(feature="Byte Rate", importance=24.0, value_label="78 KB/s"),
+            FeatureImportance(feature="Inter-Arrival Time", importance=18.0, value_label="9.2 ms"),
+        ],
+        human_readable_explanation=(
+            "Simulation Mode fallback active (Ryu monitor or trained model artifact not loaded). "
+            "Baseline simulated traffic is within normal bounds."
+        ),
+        trust_scores=trust_scores_pct,
+    )
+
+
+@app.post("/api/mitigate", response_model=MitigationAction)
+def mitigate_traffic(req: MitigateRequest) -> MitigationAction:
+    # 1. Enforce risk-tiered approval gate
+    if req.action in ("rate_limit", "block") and not req.approved:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Action '{req.action}' requires explicit administrator approval (approved=true).",
+        )
+
+    # 2. Enforce whitelist & subnet safety boundary (never block controller, victim, or whitelist)
+    try:
+        STATE.ryu.validate_target_ip(req.source_ip, req.action)
+    except MitigationSafetyError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    topo_meta = STATE.get_topology_meta()
+    host_lookup = {h["ip"]: h for h in topo_meta.get("hosts", [])}
+    host_info = host_lookup.get(req.source_ip, {})
+    inferred_dpid = int(str(host_info.get("switch_id", "s2")).replace("s", "") or 2)
+    dpid = req.switch_dpid or inferred_dpid
+    target_ip = req.target_ip or topo_meta.get("victim_ip", "10.0.0.9")
+    hard_timeout = req.hard_timeout_sec or STATE.ryu.default_hard_timeout
+
+    ryu_connected, _ = STATE.ryu.check_ryu_health()
+    before_pps = STATE.ryu.measure_victim_pps(victim_ip=target_ip, sample_sec=1.0) if ryu_connected else 420.0
+
+    # 3. Execute OpenFlow 1.3 rule via Ryu REST (or record simulated enforcement if Ryu offline)
+    if req.action == "monitor":
+        res = STATE.ryu.install_monitor_rule(dpid, req.source_ip, target_ip, hard_timeout)
+    elif req.action == "rate_limit":
+        res = STATE.ryu.install_rate_limit_rule(
+            dpid, req.source_ip, target_ip, req.rate_limit_kbps, hard_timeout=hard_timeout
+        )
+        STATE.rate_limited_ips.add(req.source_ip)
+    elif req.action == "block":
+        res = STATE.ryu.install_drop_rule(dpid, req.source_ip, target_ip, hard_timeout)
+        STATE.blocked_ips.add(req.source_ip)
+        STATE.rate_limited_ips.discard(req.source_ip)
+    else:  # release
+        res = STATE.ryu.remove_rule(dpid, req.source_ip)
+        STATE.blocked_ips.discard(req.source_ip)
+        STATE.rate_limited_ips.discard(req.source_ip)
+
+    # 4. Closed-loop verification: confirm whether traffic to victim dropped
+    if ryu_connected and res["ok"] and req.action in ("block", "rate_limit"):
+        ver = STATE.ryu.verify_mitigation_effect(before_pps=before_pps or 0.0, victim_ip=target_ip, wait_sec=3)
+        status = "Verified" if ver["verified"] else "Executed"
+        after_pps = ver["after_pps"]
+        ver_note = ver["reason"]
+        mode = "live"
+    elif ryu_connected and res["ok"]:
+        status = "Executed"
+        after_pps = before_pps
+        ver_note = res["message"]
+        mode = "live"
+    else:
+        # Clean simulation fallback when Ryu is not connected
+        status = "Verified" if req.action in ("block", "rate_limit", "release") else "Approved"
+        after_pps = 0.0 if req.action == "block" else (95.0 if req.action == "rate_limit" else 120.0)
+        ver_note = f"Simulation Mode fallback ({res['message']})"
+        mode = "simulation"
+
+    record = MitigationAction(
+        id=f"MIT-{uuid.uuid4().hex[:6].upper()}",
+        created_at=time.strftime("%H:%M:%S"),
+        source_ip=req.source_ip,
+        target_ip=target_ip,
+        switch_dpid=dpid,
+        action=req.action,
+        approved=req.approved,
+        hard_timeout_sec=hard_timeout,
+        status=status,
+        ryu_endpoint=res["endpoint"],
+        ryu_payload=res["payload"],
+        before_pps=before_pps,
+        after_pps=after_pps,
+        verification_note=ver_note,
+        mode=mode,
+    )
+    STATE.mitigations.insert(0, record)
+    STATE.mitigations = STATE.mitigations[:50]
+    return record

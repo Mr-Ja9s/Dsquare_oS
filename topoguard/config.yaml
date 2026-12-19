@@ -1,0 +1,53 @@
+# TopoGuard-SDN Shared Configuration
+# Used across Mininet topology, Ryu monitor/mitigation, ML pipeline, and FastAPI backend.
+
+controller:
+  host: "127.0.0.1"
+  openflow_port: 6653
+  rest_port: 8080
+  openflow_version: "OpenFlow13"
+
+network:
+  subnet: "10.0.0.0/24"
+  victim_ip: "10.0.0.9"
+  victim_host: "h9"
+  controller_ip: "127.0.0.1"
+  # Whitelisted IPs will NEVER be blocked or rate-limited by mitigation logic
+  whitelist:
+    - "127.0.0.1"
+    - "10.0.0.9"   # Victim server (protected)
+    - "10.0.0.1"   # Core internal management / DNS host
+
+monitoring:
+  poll_interval_sec: 3
+  flow_idle_timeout_sec: 30
+  flow_hard_timeout_sec: 0
+  csv_output_dir: "data"
+  raw_flows_csv: "data/flows_raw.csv"
+  topology_meta_json: "data/topology_meta.json"
+  attack_schedule_csv: "data/attack_schedule.csv"
+
+detection:
+  # Risk-tiered thresholds (0-100 risk score)
+  low_risk_max: 39
+  medium_risk_max: 69
+  high_risk_min: 70
+  ddos_probability_threshold: 0.50
+  trust_weight_alpha: 0.35
+
+mitigation:
+  require_admin_approval: true
+  default_block_hard_timeout_sec: 120
+  default_rate_limit_kbps: 500
+  default_meter_id: 10
+  verification_wait_sec: 6
+  verification_drop_ratio: 0.40  # Victim PPS must drop by >= 40% to mark Verified
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://127.0.0.1:3000"
+    - "http://localhost:5173"
+  simulation_fallback: true
