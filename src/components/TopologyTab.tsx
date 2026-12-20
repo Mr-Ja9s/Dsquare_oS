@@ -28,7 +28,11 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
     }
     const sw = snapshot.switches.find((s) => s.id === selectedId);
     if (sw) return { kind: 'switch', data: sw };
-    const host = snapshot.hosts.find((h) => h.id === selectedId) ?? snapshot.hosts[2];
+    const host =
+      snapshot.hosts.find((h) => h.id === selectedId) ??
+      snapshot.hosts[2] ??
+      snapshot.hosts[0];
+    if (!host) return { kind: 'controller', data: snapshot.controller };
     return { kind: 'host', data: host };
   }, [selectedId, snapshot]);
 
@@ -299,7 +303,9 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                 </div>
                 <div className="flex items-center justify-between py-2.5">
                   <dt className="text-[#B5B5B5]">Managed Switches</dt>
-                  <dd className="font-mono text-white">s1, s2, s3</dd>
+                  <dd className="font-mono text-white">
+                    {snapshot.switches.map((s) => s.id).join(', ')}
+                  </dd>
                 </div>
               </dl>
             )}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ResponsiveContainer,
   BarChart,
@@ -33,16 +33,30 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
 }) => {
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<AdversarialTestResult | null>(null);
+  const testTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (testTimerRef.current !== null) {
+        window.clearTimeout(testTimerRef.current);
+      }
+    };
+  }, []);
 
   const spoofedHosts = snapshot.hosts.filter((h) => h.spoofingDetected);
-  const avgTrust = Math.round(
-    snapshot.hosts.reduce((sum, h) => sum + h.trustScore, 0) / snapshot.hosts.length
-  );
+  const avgTrust =
+    snapshot.hosts.length > 0
+      ? Math.round(
+          snapshot.hosts.reduce((sum, h) => sum + h.trustScore, 0) /
+            snapshot.hosts.length
+        )
+      : 100;
 
   const handleRunAdversarialTest = () => {
     if (testing) return;
     setTesting(true);
-    setTimeout(() => {
+    testTimerRef.current = window.setTimeout(() => {
+      testTimerRef.current = null;
       const result = runAdversarialSelfTest();
       setTestResult(result);
       setTesting(false);
@@ -89,7 +103,9 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
               ? `Mismatched MAC / switch port observed on ${spoofedHosts
                   .map((h) => h.ip)
                   .join(', ')}.`
-              : 'Continuous OpenFlow port-binding inspection active across s1, s2, s3.'}
+              : `Continuous OpenFlow port-binding inspection active across ${snapshot.switches
+                  .map((s) => s.id)
+                  .join(', ')}.`}
           </p>
         </div>
 
@@ -283,7 +299,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
         </div>
 
         {/* Clean vs Adversarial Accuracy Chart */}
-        <div className="xl:col-span-5 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
+        <div className="xl:col-span-5 min-w-0 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
           <div className="mb-4">
             <h2 className="text-base font-semibold text-white">
               Clean vs Adversarial Accuracy (Simulated)

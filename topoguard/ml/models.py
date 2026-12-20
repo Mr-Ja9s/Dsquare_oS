@@ -11,7 +11,9 @@ Implements three comparable classifiers:
                             source localization.
 """
 
-from typing import Optional, Tuple
+from __future__ import annotations
+
+from typing import Optional, Tuple, Union
 
 import numpy as np
 import torch
@@ -105,6 +107,10 @@ class TopoGuardGAT(nn.Module):
         trust_alpha: float = 0.35,
     ):
         super().__init__()
+        if heads <= 0 or hidden_dim % heads != 0:
+            raise ValueError(
+                f"hidden_dim ({hidden_dim}) must be a positive multiple of heads ({heads})."
+            )
         self.trust_alpha = trust_alpha
         self.dropout = dropout
 
@@ -145,7 +151,7 @@ class TopoGuardGAT(nn.Module):
         edge_attr: torch.Tensor,
         edge_trust: Optional[torch.Tensor] = None,
         return_attention: bool = False,
-    ) -> Tuple[torch.Tensor, Optional[torch.Tensor]] | torch.Tensor:
+    ) -> Union[Tuple[torch.Tensor, Optional[torch.Tensor]], torch.Tensor]:
         if edge_trust is None:
             edge_trust = torch.ones(edge_attr.size(0), device=x.device, dtype=x.dtype)
 

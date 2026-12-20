@@ -93,10 +93,13 @@ def explain_window_prediction(
     model.zero_grad(set_to_none=True)
     target_scalar.backward()
 
-    grad_attr = edge_attr_req.grad[g.flow_mask].detach().cpu().numpy()
+    if edge_attr_req.grad is not None:
+        grad_attr = edge_attr_req.grad[g.flow_mask].detach().cpu().numpy()
+    else:
+        grad_attr = np.zeros_like(edge_attr_req[g.flow_mask].detach().cpu().numpy())
     raw_attr = edge_attr_req[g.flow_mask].detach().cpu().numpy()
     saliency = np.mean(np.abs(grad_attr * raw_attr), axis=0)
-    max_sal = float(np.max(saliency)) if np.max(saliency) > 0 else 1.0
+    max_sal = float(np.max(saliency)) if saliency.size > 0 and np.max(saliency) > 0 else 1.0
 
     probs_np = flow_probs.detach().cpu().numpy()
     flow_meta: List[dict] = getattr(graph, "flow_meta", [])
@@ -187,9 +190,10 @@ def explain_window_prediction(
         mult = round(lead["packets_per_sec"] / max(1.0, baseline_pps), 1)
         tgt_str = target_ip or lead_meta.get("dst_ip", "unknown")
         trust_desc = "low" if lead["trust_score"] < 60 else "normal"
+        top_driver = top_features[0]["feature"] if top_features else "flow anomaly pattern"
         explanation = (
             f"Host {lead['source_ip']} sent {lead['packets_per_sec']:.0f} packets/s to {tgt_str} "
-            f"({mult}x baseline); protocol {proto_str}; top driver: {top_features[0]['feature']}; "
+            f"({mult}x baseline); protocol {proto_str}; top driver: {top_driver}; "
             f"trust score {trust_desc} ({lead['trust_score']:.0f}/100)."
         )
     else:

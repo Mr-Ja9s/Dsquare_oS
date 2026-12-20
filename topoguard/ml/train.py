@@ -132,6 +132,9 @@ def train_gnn_model(
     best_state = None
     best_val_metrics = {}
 
+    has_val_flows = any(g.flow_mask.any().item() for g in val_graphs)
+    eval_graphs = val_graphs if has_val_flows else train_graphs
+
     for epoch in range(1, epochs + 1):
         model.train()
         for g in train_graphs:
@@ -145,7 +148,7 @@ def train_gnn_model(
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
             optimizer.step()
 
-        val_metrics, _, _ = evaluate_gnn(model, val_graphs, device)
+        val_metrics, _, _ = evaluate_gnn(model, eval_graphs, device)
         if val_metrics["f1"] >= best_f1:
             best_f1 = val_metrics["f1"]
             best_val_metrics = val_metrics

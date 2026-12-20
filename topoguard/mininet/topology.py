@@ -248,7 +248,7 @@ def main() -> None:
         info("*** Network ready. Quick checks inside Mininet CLI:\n")
         info("    mininet> pingall\n")
         info("    mininet> h2 python3 mininet/traffic_normal.py --duration 60 &\n")
-        info("    mininet> h5 python3 mininet/traffic_attack.py --mode syn_flood --target 10.0.0.9 --duration 20\n")
+        info("    # For offline attack/robustness benchmarks, use ml/dataset_ingestion.py or ml/synthetic_features.py\n")
         CLI(net)
     finally:
         info("*** Stopping host services and tearing down Mininet\n")

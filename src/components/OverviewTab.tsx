@@ -279,7 +279,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
       {/* Charts Row: Live Traffic Chart + Risk Gauge */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <div className="xl:col-span-8 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
+        <div className="xl:col-span-8 min-w-0 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-white">

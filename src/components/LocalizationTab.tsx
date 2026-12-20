@@ -90,12 +90,14 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
         <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
           <p className="text-xs font-medium text-[#B5B5B5]">Top-1 / Top-3 Attribution</p>
           <p className="mt-2 font-mono text-xl font-bold tabular-nums text-white">
-            {suspiciousCount > 0 ? `${rankedSources[0].host.ip}` : 'Baseline Nominal'}
+            {suspiciousCount > 0 && rankedSources[0]
+              ? `${rankedSources[0].host.ip}`
+              : 'Baseline Nominal'}
           </p>
           <p className="mt-1 text-xs text-[#B5B5B5]">
-            {suspiciousCount > 0
+            {suspiciousCount > 0 && rankedSources[0]
               ? `Primary origin (${rankedSources[0].host.id}) · ${suspiciousCount} converging sources localized`
-              : 'All 10 subnet hosts below localization risk threshold'}
+              : `All ${snapshot.hosts.length} subnet hosts below localization risk threshold`}
           </p>
         </div>
 

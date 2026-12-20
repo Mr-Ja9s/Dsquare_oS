@@ -453,7 +453,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
         </div>
 
         {/* ROC Curve */}
-        <div className="xl:col-span-7 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
+        <div className="xl:col-span-7 min-w-0 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-white">

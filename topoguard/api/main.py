@@ -20,6 +20,7 @@ Run:
 
 import json
 import random
+import re
 import time
 import uuid
 from pathlib import Path
@@ -153,6 +154,7 @@ class BackendState:
                     df = pd.DataFrame(rows)
                     df = df[(df["src_ip"] != "0.0.0.0") & (df["dst_ip"] != "0.0.0.0")].copy()
                     if not df.empty:
+                        df = df.drop(columns=["fan_in_count"], errors="ignore")
                         fan_in = (
                             df.groupby(["window_id", "dst_ip"])["src_ip"]
                             .nunique()
@@ -453,7 +455,8 @@ def mitigate_traffic(req: MitigateRequest) -> MitigationAction:
     topo_meta = STATE.get_topology_meta()
     host_lookup = {h["ip"]: h for h in topo_meta.get("hosts", [])}
     host_info = host_lookup.get(req.source_ip, {})
-    inferred_dpid = int(str(host_info.get("switch_id", "s2")).replace("s", "") or 2)
+    sw_match = re.search(r"\d+", str(host_info.get("switch_id", "s2")))
+    inferred_dpid = int(sw_match.group(0)) if sw_match else 2
     dpid = req.switch_dpid or inferred_dpid
     target_ip = req.target_ip or topo_meta.get("victim_ip", "10.0.0.9")
     hard_timeout = req.hard_timeout_sec or STATE.ryu.default_hard_timeout

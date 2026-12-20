@@ -89,6 +89,9 @@ export default function App() {
   const [simError, setSimError] = useState<string | null>(null);
 
   const prevLifecycleRef = useRef(snapshot.lifecycleState);
+  const snapshotRef = useRef(snapshot);
+  snapshotRef.current = snapshot;
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const pushToast = useCallback(
     (
@@ -105,16 +108,41 @@ export default function App() {
         timestamp: formatTimeLabel(),
       };
       setToasts((prev) => [toast, ...prev].slice(0, 3));
-      window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
+        toastTimersRef.current.delete(id);
         setToasts((prev) => prev.filter((t) => t.id !== id));
       }, 5200);
+      toastTimersRef.current.set(id, timerId);
     },
     []
   );
 
   const dismissToast = useCallback((id: string) => {
+    const timerId = toastTimersRef.current.get(id);
+    if (timerId !== undefined) {
+      window.clearTimeout(timerId);
+      toastTimersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => window.clearTimeout(timerId));
+      timers.clear();
+    };
+  }, []);
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Brief realistic loading skeleton on initial mount
   useEffect(() => {
@@ -194,17 +222,18 @@ export default function App() {
         return;
       }
 
-      setSnapshot((prev) => {
-        const { snapshot: next, newAlert } = startAttackScenario(prev, mode);
-        if (newAlert) {
-          pushToast(
-            `${newAlert.severity} Alert: ${newAlert.attackType}`,
-            `Detected ${newAlert.sourceIp} targeting ${newAlert.targetIp}. Review in Mitigation Center.`,
-            'danger'
-          );
-        }
-        return next;
-      });
+      const { snapshot: next, newAlert } = startAttackScenario(
+        snapshotRef.current,
+        mode
+      );
+      setSnapshot(next);
+      if (newAlert) {
+        pushToast(
+          `${newAlert.severity} Alert: ${newAlert.attackType}`,
+          `Detected ${newAlert.sourceIp} targeting ${newAlert.targetIp}. Review in Mitigation Center.`,
+          'danger'
+        );
+      }
     },
     [pushToast]
   );
@@ -245,14 +274,21 @@ export default function App() {
     [pushToast]
   );
 
-  const handleApproveAll = useCallback(() => {
-    setSnapshot((prev) => approveAllPendingMitigations(prev));
-    pushToast(
-      'All Pending Mitigations Approved',
-      'Simulated Ryu OpenFlow rules deployed. Running closed-loop verification...',
-      'safe'
-    );
-  }, [pushToast]);
+  const handleApproveAll = useCallback(
+    (actionOverrides?: Record<string, MitigationActionType>) => {
+      const pendingCount = snapshotRef.current.mitigations.filter(
+        (m) => m.status === 'Pending'
+      ).length;
+      if (pendingCount === 0) return;
+      setSnapshot((prev) => approveAllPendingMitigations(prev, actionOverrides));
+      pushToast(
+        'All Pending Mitigations Approved',
+        'Simulated Ryu OpenFlow rules deployed. Running closed-loop verification...',
+        'safe'
+      );
+    },
+    [pushToast]
+  );
 
   const handleReleaseBlock = useCallback(
     (hostId: string) => {
@@ -446,6 +482,12 @@ export default function App() {
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
+                  const badgeCount =
+                    item.id === 'mitigation'
+                      ? pendingMitigationsCount
+                      : item.id === 'alerts'
+                      ? activeAlertsCount
+                      : 0;
                   return (
                     <button
                       key={item.id}
@@ -454,18 +496,25 @@ export default function App() {
                         setActiveTab(item.id);
                         setMobileMenuOpen(false);
                       }}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive
                           ? 'border border-[#145943] bg-[#145943]/15 text-white'
                           : 'text-[#B5B5B5] hover:bg-[#111111] hover:text-white'
                       }`}
                     >
-                      <Icon
-                        className={`h-4 w-4 ${
-                          isActive ? 'text-[#3BB78F]' : 'text-[#777777]'
-                        }`}
-                      />
-                      <span>{item.label}</span>
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? 'text-[#3BB78F]' : 'text-[#777777]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {badgeCount > 0 && (
+                        <span className="font-mono text-xs font-bold tabular-nums text-[#D93852]">
+                          {badgeCount}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

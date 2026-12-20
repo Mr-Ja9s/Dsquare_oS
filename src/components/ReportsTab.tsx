@@ -31,7 +31,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     onNotify(
       'JSON Report Exported',
@@ -50,7 +50,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
   };
 
   const beforeAfterData = snapshot.incidents.map((inc) => ({
-    name: inc.id.replace('INC-2026-', '#'),
+    name: inc.id.replace(/^INC-\d{4}-/, '#'),
     peakPps: inc.peakPps,
     postMitigationPps: inc.postMitigationPps,
   }));
@@ -128,8 +128,13 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
           </p>
         </div>
 
-        <div className="h-[260px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-[260px] w-full min-w-0">
+          {beforeAfterData.length === 0 ? (
+            <div className="flex h-full items-center justify-center rounded-xl border border-[#1A1A1A] bg-[#070707] text-xs text-[#B5B5B5]">
+              No recorded incidents yet.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={beforeAfterData}
               margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
@@ -162,7 +167,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
                 barSize={28}
               />
             </BarChart>
-          </ResponsiveContainer>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
 

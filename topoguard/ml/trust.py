@@ -11,9 +11,11 @@ Used by:
   - `api/main.py` to surface spoofing alerts and host trust scores to the dashboard
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 
 def load_observed_bindings(bindings_path: Path) -> Dict[str, dict]:
@@ -29,7 +31,7 @@ def load_observed_bindings(bindings_path: Path) -> Dict[str, dict]:
 def compute_trust_report(
     topology_meta: dict,
     observed_bindings: Dict[str, dict],
-    flow_anomaly_rates: Dict[str, float] | None = None,
+    flow_anomaly_rates: Optional[Dict[str, float]] = None,
 ) -> Tuple[Dict[str, float], List[dict]]:
     """
     Returns:

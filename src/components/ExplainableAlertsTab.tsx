@@ -232,7 +232,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                 </div>
 
                 {/* Right: Feature Importance Bar Chart */}
-                <div className="xl:col-span-6 flex flex-col justify-between">
+                <div className="xl:col-span-6 min-w-0 flex flex-col justify-between">
                   <div className="mb-2 flex items-center justify-between">
                     <h3 className="text-xs font-semibold text-white">
                       GNN Feature-Importance Attribution (%)

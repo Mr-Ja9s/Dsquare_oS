@@ -77,6 +77,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
     const svg = svgRef.current;
     if (!svg) return null;
     const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
     const viewW = VIEWBOX_W / zoom;
     const viewH = VIEWBOX_H / zoom;
     const minX = (VIEWBOX_W - viewW) / 2;

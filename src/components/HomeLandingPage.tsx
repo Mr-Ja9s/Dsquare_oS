@@ -366,6 +366,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
 
   const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     mouseX.set(nx);
@@ -603,10 +604,10 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                         className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isRed
                             ? isSelected
-                              ? 'scale-115 border-white bg-[#D93852] glow-red'
+                              ? 'scale-[1.15] border-white bg-[#D93852] glow-red'
                               : 'border-[#D93852] bg-[#8F162B]/85 hover:scale-110'
                             : isSelected
-                            ? 'scale-115 border-white bg-[#3BB78F] glow-green'
+                            ? 'scale-[1.15] border-white bg-[#3BB78F] glow-green'
                             : 'border-[#3BB78F] bg-[#145943]/85 hover:scale-110'
                         }`}
                       >
@@ -1370,8 +1371,11 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                           required
                           autoComplete="username"
                           value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                          placeholder="admin"
+                          onChange={(e) => {
+                            setUsername(e.target.value);
+                            if (authError) setAuthError(null);
+                          }}
+                          placeholder={authStatus?.usernameHint || 'admin'}
                           className="h-11 w-full rounded-xl border border-[#262626] bg-[#111111] px-3.5 text-sm text-white placeholder-[#666666] focus:border-[#3BB78F] focus:outline-none"
                         />
                       </div>
@@ -1388,13 +1392,20 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                             id="login-password"
                             type={showPassword ? 'text' : 'password'}
                             required
-                            minLength={6}
+                            minLength={authStatus?.needsSetup ? 6 : 1}
                             autoComplete={
                               authStatus?.needsSetup ? 'new-password' : 'current-password'
                             }
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Minimum 6 characters"
+                            onChange={(e) => {
+                              setPassword(e.target.value);
+                              if (authError) setAuthError(null);
+                            }}
+                            placeholder={
+                              authStatus?.needsSetup
+                                ? 'Minimum 6 characters'
+                                : 'Enter password'
+                            }
                             className="h-11 w-full rounded-xl border border-[#262626] bg-[#111111] pl-3.5 pr-10 text-sm text-white placeholder-[#666666] focus:border-[#3BB78F] focus:outline-none"
                           />
                           <button
@@ -1427,7 +1438,10 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                             minLength={6}
                             autoComplete="new-password"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            onChange={(e) => {
+                              setConfirmPassword(e.target.value);
+                              if (authError) setAuthError(null);
+                            }}
                             placeholder="Re-enter password"
                             className="h-11 w-full rounded-xl border border-[#262626] bg-[#111111] px-3.5 text-sm text-white placeholder-[#666666] focus:border-[#3BB78F] focus:outline-none"
                           />

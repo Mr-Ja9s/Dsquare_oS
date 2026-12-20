@@ -131,6 +131,11 @@ function checkRateLimit(clientKey: string): boolean {
 
 function recordFailedLogin(clientKey: string): void {
   const now = Date.now();
+  if (failedLoginAttempts.size > 500) {
+    for (const [key, value] of failedLoginAttempts.entries()) {
+      if (now > value.resetAt) failedLoginAttempts.delete(key);
+    }
+  }
   const entry = failedLoginAttempts.get(clientKey);
   if (!entry || now > entry.resetAt) {
     failedLoginAttempts.set(clientKey, { count: 1, resetAt: now + 60_000 });
@@ -141,6 +146,7 @@ function recordFailedLogin(clientKey: string): void {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
 
   // --- Auth API Routes ---
@@ -168,9 +174,9 @@ async function startServer() {
     const rawUsername = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
     const rawPassword = typeof req.body?.password === 'string' ? req.body.password : '';
 
-    if (rawUsername.length < 3 || rawUsername.length > 32 || !/^[a-zA-Z0-9._-]+$/.test(rawUsername)) {
+    if (rawUsername.length < 3 || rawUsername.length > 32 || !/^[a-zA-Z0-9@._-]+$/.test(rawUsername)) {
       res.status(400).json({
-        error: 'Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.',
+        error: 'Username must be 3–32 characters using letters, numbers, @, dots, underscores, or hyphens.',
       });
       return;
     }
@@ -296,6 +302,11 @@ async function startServer() {
       }
     }
     res.json({ ok: true });
+  });
+
+  // Return JSON 404 for unknown API routes instead of falling through to SPA HTML
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   // --- Vite Dev Middleware or Static Production Serving ---

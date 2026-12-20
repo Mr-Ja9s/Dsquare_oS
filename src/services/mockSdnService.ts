@@ -390,6 +390,12 @@ export const INITIAL_HOSTS: Host[] = [
 
 // ---------- Helpers ----------
 
+let alertSeqCounter = 1;
+let incidentSeqCounter = 2; // INC-2026-001 is seeded on init
+let releaseSeqCounter = 1;
+
+const padSeq = (n: number, width = 4): string => String(n).padStart(width, '0');
+
 const randRange = (min: number, max: number): number =>
   min + Math.random() * (max - min);
 
@@ -679,7 +685,8 @@ const buildFlows = (
   nowLabel: string
 ): Flow[] => {
   const flows: Flow[] = [];
-  const target = hosts.find((h) => h.id === targetHostId) ?? hosts[2];
+  const target = hosts.find((h) => h.id === targetHostId) ?? hosts[2] ?? hosts[0];
+  if (!target) return flows;
 
   // Generate normal baseline flows
   const baselinePairs: Array<[string, string, Flow['protocol']]> = [
@@ -961,7 +968,8 @@ export const startAttackScenario = (
       98
     );
     const policy = getPolicyTier(hostRisk);
-    const alertId = `ALT-${Date.now().toString().slice(-4)}-${index + 1}`;
+    const alertSeq = padSeq(alertSeqCounter++, 4);
+    const alertId = `ALT-${alertSeq}`;
 
     const explanation =
       mode === 'spoofing'
@@ -1026,7 +1034,7 @@ export const startAttackScenario = (
     updatedHosts.find((h) => h.id === profile.target)?.packetsPerSec ?? 220;
 
   const newIncident: IncidentRecord = {
-    id: `INC-2026-00${prev.incidents.length + 1}`,
+    id: `INC-2026-${padSeq(incidentSeqCounter++, 3)}`,
     startedAt: nowLabel,
     attackMode: mode,
     attackLabel: profile.label,
@@ -1221,7 +1229,8 @@ export const advanceSimulationTick = (
   const totalBps = updatedHosts.reduce((sum, h) => sum + h.bytesPerSec, 0);
   const targetNode =
     updatedHosts.find((h) => h.id === (prev.targetHostId ?? 'h3')) ??
-    updatedHosts[2];
+    updatedHosts[2] ??
+    updatedHosts[0];
 
   let nextRisk = prev.riskScore;
   if (stillSuspicious.length > 0) {
@@ -1295,7 +1304,7 @@ export const advanceSimulationTick = (
         packetsPerSec: totalPps,
         bytesPerSec: totalBps,
         riskScore: nextRisk,
-        targetPps: targetNode.packetsPerSec,
+        targetPps: targetNode?.packetsPerSec ?? 0,
       },
     ],
     attackPaths,
@@ -1318,13 +1327,24 @@ export const applyMitigationDecision = (
   const actionToRun = chosenAction ?? targetMit.selectedAction;
 
   if (decision === 'reject') {
+    const nextMitigations = prev.mitigations.map((m) =>
+      m.id === mitigationId
+        ? { ...m, status: 'Rejected' as const, updatedAt: nowLabel }
+        : m
+    );
+    const hasRemainingPending = nextMitigations.some((m) => m.status === 'Pending');
+    const hasActiveSuspicious = prev.hosts.some((h) => h.status === 'suspicious');
+    const nextLifecycle =
+      !hasRemainingPending && prev.lifecycleState === 'Awaiting Approval'
+        ? hasActiveSuspicious
+          ? 'Attack Detected'
+          : 'Normal'
+        : prev.lifecycleState;
+
     return {
       ...prev,
-      mitigations: prev.mitigations.map((m) =>
-        m.id === mitigationId
-          ? { ...m, status: 'Rejected', updatedAt: nowLabel }
-          : m
-      ),
+      lifecycleState: nextLifecycle,
+      mitigations: nextMitigations,
       alerts: prev.alerts.map((a) =>
         a.id === targetMit.alertId ? { ...a, status: 'Dismissed' } : a
       ),
@@ -1453,14 +1473,15 @@ export const applyMitigationDecision = (
 };
 
 export const approveAllPendingMitigations = (
-  prev: SimulationSnapshot
+  prev: SimulationSnapshot,
+  actionOverrides?: Record<string, MitigationActionType>
 ): SimulationSnapshot => {
   const pendingIds = prev.mitigations
     .filter((m) => m.status === 'Pending')
     .map((m) => m.id);
   let state = prev;
   pendingIds.forEach((id) => {
-    state = applyMitigationDecision(state, id, 'approve');
+    state = applyMitigationDecision(state, id, 'approve', actionOverrides?.[id]);
   });
   return state;
 };
@@ -1491,7 +1512,7 @@ export const releaseBlockedHost = (
   );
 
   const releaseAction: MitigationAction = {
-    id: `MIT-REL-${Date.now().toString().slice(-4)}`,
+    id: `MIT-REL-${padSeq(releaseSeqCounter++, 4)}`,
     alertId: 'MANUAL-RELEASE',
     createdAt: nowLabel,
     updatedAt: nowLabel,
@@ -1529,9 +1550,26 @@ export const resetSimulation = (
 ): SimulationSnapshot => {
   const fresh = createInitialSnapshot();
   if (!prev) return fresh;
+  const resolvedLabel = formatTimeLabel();
+  const preservedIncidents: IncidentRecord[] = prev.incidents
+    .slice(0, 6)
+    .map((inc) =>
+      inc.status === 'Active'
+        ? {
+            ...inc,
+            status: 'Mitigated',
+            resolvedAt: resolvedLabel,
+            actionTaken:
+              inc.actionTaken === 'Awaiting Admin Approval'
+                ? 'Simulation Reset'
+                : inc.actionTaken,
+            postMitigationPps: fresh.packetsPerSec,
+          }
+        : inc
+    );
   return {
     ...fresh,
-    incidents: prev.incidents.slice(0, 6),
+    incidents: preservedIncidents,
     alertsToday: prev.alertsToday,
   };
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -173,6 +173,15 @@ export const OperatorGuideDrawer: React.FC<OperatorGuideDrawerProps> = ({
 }) => {
   const [section, setSection] = useState<'context' | 'drill' | 'legend'>('context');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   const help = TAB_HELP[activeTab] ?? TAB_HELP.overview;
 
   const hasSimulatedAttack =
@@ -180,7 +189,12 @@ export const OperatorGuideDrawer: React.FC<OperatorGuideDrawerProps> = ({
   const hasMitigated =
     snapshot.lifecycleState === 'Mitigating' ||
     snapshot.lifecycleState === 'Verified' ||
-    snapshot.mitigations.some((m) => m.status === 'Approved');
+    snapshot.mitigations.some(
+      (m) =>
+        m.status === 'Approved' ||
+        m.status === 'Executed' ||
+        m.status === 'Verified'
+    );
   const hasVerified = snapshot.lifecycleState === 'Verified';
 
   const drillSteps: {
@@ -242,7 +256,7 @@ export const OperatorGuideDrawer: React.FC<OperatorGuideDrawerProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
           />
 
           {/* Slide-Over Panel */}

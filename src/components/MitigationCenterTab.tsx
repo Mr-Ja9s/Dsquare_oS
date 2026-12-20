@@ -22,7 +22,7 @@ interface MitigationCenterTabProps {
     decision: 'approve' | 'reject',
     chosenAction?: MitigationActionType
   ) => void;
-  onApproveAll: () => void;
+  onApproveAll: (actionOverrides?: Record<string, MitigationActionType>) => void;
   onReleaseBlock: (hostId: string) => void;
   onLaunchAttack: (mode: AttackMode) => void;
 }
@@ -156,7 +156,10 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
           {pendingMitigations.length > 0 && (
             <button
               type="button"
-              onClick={onApproveAll}
+              onClick={() => {
+                onApproveAll(actionOverrides);
+                setActionOverrides({});
+              }}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#3BB78F] bg-[#145943] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3BB78F]"
             >
               <CheckCircle2 className="h-4 w-4" />
@@ -302,6 +305,10 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                             Reject
                           </button>
                         </div>
+                      ) : mit.status === 'Rejected' ? (
+                        <span className="font-mono text-xs text-[#B5B5B5]">
+                          Dismissed — flow table unchanged
+                        </span>
                       ) : (
                         <span className="font-mono text-xs tabular-nums text-[#B5B5B5]">
                           Before: {mit.beforePps} pps → After: {mit.afterPps} pps

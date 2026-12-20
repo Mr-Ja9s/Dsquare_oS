@@ -96,7 +96,7 @@ class TopoGuardMonitor(app_manager.RyuApp):
         self.observed_bindings: Dict[str, dict] = {}
         # Track previous (packet_count, byte_count, timestamp) per flow key for delta rate calculation
         self.prev_flow_counters: Dict[Tuple, Tuple[int, int, float]] = {}
-        self.latest_window_flows: list = []
+        self.window_flows_by_dpid: Dict[int, list] = {}
         self.window_id = 0
 
         self._ensure_csv_header()
@@ -264,7 +264,11 @@ class TopoGuardMonitor(app_manager.RyuApp):
     def _monitor_loop(self):
         while True:
             self.window_id += 1
-            self.latest_window_flows = []
+            active_dpids = set(self.datapaths.keys())
+            # Drop stale switch snapshots if a switch disconnected
+            for stale_dpid in list(self.window_flows_by_dpid.keys()):
+                if stale_dpid not in active_dpids:
+                    self.window_flows_by_dpid.pop(stale_dpid, None)
             for dp in list(self.datapaths.values()):
                 try:
                     self._request_flow_stats(dp)
@@ -344,14 +348,22 @@ class TopoGuardMonitor(app_manager.RyuApp):
                 label,
             ]
             rows.append(row)
-            self.latest_window_flows.append(dict(zip(CSV_HEADERS, row)))
 
-        if rows:
-            try:
+        self.window_flows_by_dpid[dpid] = [dict(zip(CSV_HEADERS, r)) for r in rows]
+        combined_live = [
+            item
+            for dp_rows in self.window_flows_by_dpid.values()
+            for item in dp_rows
+        ]
+
+        try:
+            if rows:
                 with open(self.csv_path, "a", newline="", encoding="utf-8") as f:
                     writer = csv.writer(f)
                     writer.writerows(rows)
-                with open(self.live_flows_path, "w", encoding="utf-8") as f:
-                    json.dump(self.latest_window_flows[-200:], f)
-            except OSError as exc:
-                self.logger.error("Failed writing flow telemetry: %s", exc)
+            tmp_live = self.live_flows_path.with_suffix(".json.tmp")
+            with open(tmp_live, "w", encoding="utf-8") as f:
+                json.dump(combined_live[-200:], f)
+            tmp_live.replace(self.live_flows_path)
+        except OSError as exc:
+            self.logger.error("Failed writing flow telemetry: %s", exc)
