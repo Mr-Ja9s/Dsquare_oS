@@ -242,7 +242,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                     </span>
                   </div>
 
-                  <div className="h-[220px] w-full">
+                  <div className="h-55 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={alert.featureImportances}

@@ -89,7 +89,7 @@ export const AboutArchitectureTab: React.FC = () => {
               Every module in this dashboard mirrors a production Software-Defined Networking stack—connecting OpenFlow 1.3 switch telemetry directly to PyTorch Geometric inference and approval-gated Ryu mitigation rules.
             </p>
           </div>
-          <div className="lg:col-span-7 relative min-h-[200px] lg:min-h-[240px] border-t lg:border-t-0 lg:border-l border-[#1F1F1F]">
+          <div className="lg:col-span-7 relative min-h-50 lg:min-h-60 border-t lg:border-t-0 lg:border-l border-[#1F1F1F]">
             {bannerFailed ? (
               <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center">
                 <Layers className="h-8 w-8 text-[#3BB78F]" />
