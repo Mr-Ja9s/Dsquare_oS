@@ -260,7 +260,7 @@ const ResilientMedia: React.FC<{
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-linear-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center ${className}`}
       >
         <Layers className="h-9 w-9 text-[#3BB78F]" />
         <p className="mt-3 text-xs font-medium text-[#B5B5B5]">{alt}</p>
@@ -487,7 +487,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   Topology-Aware SDN Defense · OpenFlow 1.3 · Explainable GNN
                 </p>
 
-                <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1] [text-wrap:balance]">
+                <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl leading-[1.1] text-balance">
                   Detect SDN Attacks Visually. Mitigate with Confidence.
                 </h1>
 
@@ -562,7 +562,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   </AnimatePresence>
 
                   {/* Measured Contrast Scrim */}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-black/35" />
 
                   {/* Stage View Switcher */}
                   <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1 rounded-xl border border-[#262626] bg-black/80 p-1 backdrop-blur-md">
@@ -692,7 +692,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
               <p className="text-xs font-medium text-[#3BB78F]">
                 Built for Real Network Environments
               </p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+              <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
                 Where Topology-Aware SDN Defense Protects Operations
               </h2>
               <p className="mt-2.5 text-sm leading-relaxed text-[#B5B5B5]">
@@ -703,13 +703,13 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
             {/* Asymmetric Bento Grid — Row 1 (7 / 5 split) */}
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
               <article className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] flex flex-col">
-                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#1F1F1F]">
+                <div className="relative aspect-video w-full overflow-hidden border-b border-[#1F1F1F]">
                   <ResilientMedia
                     src="/src/assets/images/realworld_soc_operations_1797679526257.jpg"
                     alt="Security operations analysts monitoring SDN topology maps and DDoS alert curves on multi-display workstations"
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
                     01. Security Operations Centers
                   </p>
@@ -734,13 +734,13 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
               </article>
 
               <article className="lg:col-span-5 overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] flex flex-col">
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#1F1F1F]">
+                <div className="relative aspect-4/3 w-full overflow-hidden border-b border-[#1F1F1F]">
                   <ResilientMedia
                     src="/src/assets/images/realworld_datacenter_switches_1797679527786.jpg"
                     alt="Enterprise data center rack with OpenFlow switches, neatly routed fiber cables, green port LEDs, and a crimson alert port"
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#D93852]">
                     02. Data Center Switch Fabrics
                   </p>
@@ -766,13 +766,13 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
             {/* Asymmetric Bento Grid — Row 2 (5 / 7 split) */}
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
               <article className="lg:col-span-5 overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] flex flex-col">
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#1F1F1F]">
+                <div className="relative aspect-4/3 w-full overflow-hidden border-b border-[#1F1F1F]">
                   <ResilientMedia
                     src="/src/assets/images/realworld_network_engineer_1797679529095.jpg"
                     alt="Network security engineer seated at a dark workstation verifying live SDN topology and traffic status"
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
                     03. Operator-in-the-Loop Control
                   </p>
@@ -795,13 +795,13 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
               </article>
 
               <article className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] flex flex-col">
-                <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#1F1F1F]">
+                <div className="relative aspect-video w-full overflow-hidden border-b border-[#1F1F1F]">
                   <ResilientMedia
                     src="/src/assets/images/realworld_fiber_backbone_1797679528048.jpg"
                     alt="Close-up of enterprise core network switch chassis and high-speed SFP fiber-optic backbone transceivers"
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
                     04. High-Speed Backbone Resilience
                   </p>
@@ -836,7 +836,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                 <p className="text-xs font-medium text-[#3BB78F]">
                   Interactive Visual Walkthrough
                 </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
                   How TopoGuard-SDN Protects a Network in Four Clear Stages
                 </h2>
               </div>
@@ -877,7 +877,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                       alt={currentChapter.title}
                       className="h-full w-full object-cover"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black via-black/55 to-transparent" />
 
                     <div className="absolute inset-x-0 bottom-0 p-6">
                       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -992,7 +992,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                 <p className="text-xs font-medium text-[#3BB78F]">
                   Interactive Onboarding Handbook
                 </p>
-                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+                <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
                   First Time Here? Master the Console in 5 Simple Steps
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#B5B5B5]">
@@ -1261,7 +1261,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   <p className="text-xs font-medium text-[#3BB78F]">
                     Protected Operator Access
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl [text-wrap:balance]">
+                  <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl text-balance">
                     Sign In to Launch the Live TopoGuard-SDN Console
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#B5B5B5]">

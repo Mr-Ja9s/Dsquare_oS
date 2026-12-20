@@ -82,7 +82,7 @@ export const AboutArchitectureTab: React.FC = () => {
             <p className="text-xs font-medium text-[#3BB78F]">
               Real-World SDN Hardware Alignment
             </p>
-            <h2 className="text-xl font-bold tracking-tight text-white [text-wrap:balance]">
+            <h2 className="text-xl font-bold tracking-tight text-white text-balance">
               From Fiber Switch Fabrics to Closed-Loop Graph Defense
             </h2>
             <p className="text-xs leading-relaxed text-[#B5B5B5]">
@@ -91,7 +91,7 @@ export const AboutArchitectureTab: React.FC = () => {
           </div>
           <div className="lg:col-span-7 relative min-h-[200px] lg:min-h-[240px] border-t lg:border-t-0 lg:border-l border-[#1F1F1F]">
             {bannerFailed ? (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center">
                 <Layers className="h-8 w-8 text-[#3BB78F]" />
                 <p className="mt-2 text-xs text-[#B5B5B5]">
                   OpenFlow 1.3 Enterprise Switch Hardware
@@ -106,7 +106,7 @@ export const AboutArchitectureTab: React.FC = () => {
                 className="h-full w-full object-cover"
               />
             )}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black/60 via-transparent to-transparent" />
           </div>
         </div>
       </div>

@@ -273,10 +273,18 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                             fontSize: '12px',
                             color: '#FFFFFF',
                           }}
-                          formatter={(value: unknown, _name: unknown, item: { payload?: { valueLabel?: string } }) => [
-                            `${value}% (${item?.payload?.valueLabel ?? ''})`,
-                            'Attribution',
-                          ]}
+                          formatter={(value, _name, item) => {
+                            const label =
+                              item &&
+                              typeof item === 'object' &&
+                              'payload' in item &&
+                              item.payload &&
+                              typeof item.payload === 'object' &&
+                              'valueLabel' in item.payload
+                                ? String((item.payload as { valueLabel?: string }).valueLabel ?? '')
+                                : '';
+                            return [`${value ?? 0}%${label ? ` (${label})` : ''}`, 'Attribution'];
+                          }}
                         />
                         <Bar dataKey="importance" radius={[0, 6, 6, 0]} barSize={16}>
                           {alert.featureImportances.map((entry, idx) => (

@@ -3,21 +3,23 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
-  --color-bg-pure: #000000;
-  --color-panel-dark: #0A0A0A;
-  --color-panel-elevated: #111111;
-  --color-border-subtle: #1F1F1F;
-  --color-border-strong: #2C2C2C;
+:root {
+  --bg-pure: #000000;
+  --panel-dark: #0A0A0A;
+  --panel-elevated: #111111;
+  --border-subtle: #1F1F1F;
+  --border-strong: #2C2C2C;
 
   /* Metallic Green & Metallic Red Palette */
-  --color-metallic-green: #145943;
-  --color-metallic-green-bright: #3BB78F;
-  --color-metallic-green-glint: #7FE0BE;
-  --color-metallic-red: #8F162B;
-  --color-metallic-red-bright: #D93852;
-  --color-metallic-red-glint: #F28496;
-  --color-text-muted: #B5B5B5;
+  --metallic-green: #145943;
+  --metallic-green-bright: #3BB78F;
+  --metallic-green-glint: #7FE0BE;
+  --metallic-red: #8F162B;
+  --metallic-red-bright: #D93852;
+  --metallic-red-glint: #F28496;
+  --text-muted: #B5B5B5;
 }
 
 @layer base {
