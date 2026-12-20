@@ -1,0 +1,119 @@
+{
+  "10.0.0.2": {
+    "ip": "10.0.0.2",
+    "mac": "00:00:00:00:00:02",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 3,
+    "last_seen": 1735689600.0,
+    "is_synthetic": true
+  },
+  "10.0.0.1": {
+    "ip": "10.0.0.1",
+    "mac": "00:00:00:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 2,
+    "last_seen": 1735689600.0,
+    "is_synthetic": true
+  },
+  "10.0.0.6": {
+    "ip": "10.0.0.6",
+    "mac": "00:00:00:00:00:06",
+    "dpid": 3,
+    "switch_id": "s3",
+    "in_port": 2,
+    "last_seen": 1735689600.0,
+    "is_synthetic": true
+  },
+  "10.0.0.3": {
+    "ip": "10.0.0.3",
+    "mac": "00:00:00:00:00:03",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 4,
+    "last_seen": 1735689600.0,
+    "is_synthetic": true
+  },
+  "10.0.0.7": {
+    "ip": "10.0.0.7",
+    "mac": "00:00:00:00:00:07",
+    "dpid": 3,
+    "switch_id": "s3",
+    "in_port": 3,
+    "last_seen": 1735689603.0,
+    "is_synthetic": true
+  },
+  "10.0.0.5": {
+    "ip": "10.0.0.5",
+    "mac": "00:00:00:00:00:05",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 6,
+    "last_seen": 1735689603.0,
+    "is_synthetic": true
+  },
+  "10.0.0.8": {
+    "ip": "10.0.0.8",
+    "mac": "00:00:00:00:00:08",
+    "dpid": 3,
+    "switch_id": "s3",
+    "in_port": 4,
+    "last_seen": 1735689609.0,
+    "is_synthetic": true
+  },
+  "10.0.0.4": {
+    "ip": "10.0.0.4",
+    "mac": "de:ad:be:ef:00:99",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 8,
+    "last_seen": 1735689711.5,
+    "is_synthetic": true
+  },
+  "10.0.0.56": {
+    "ip": "10.0.0.56",
+    "mac": "02:fe:ed:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 9,
+    "last_seen": 1735689615.55,
+    "is_synthetic": true
+  },
+  "10.0.0.64": {
+    "ip": "10.0.0.64",
+    "mac": "02:fe:ed:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 9,
+    "last_seen": 1735689639.55,
+    "is_synthetic": true
+  },
+  "10.0.0.52": {
+    "ip": "10.0.0.52",
+    "mac": "02:fe:ed:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 9,
+    "last_seen": 1735689663.55,
+    "is_synthetic": true
+  },
+  "10.0.0.60": {
+    "ip": "10.0.0.60",
+    "mac": "02:fe:ed:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 9,
+    "last_seen": 1735689687.55,
+    "is_synthetic": true
+  },
+  "10.0.0.68": {
+    "ip": "10.0.0.68",
+    "mac": "02:fe:ed:00:00:01",
+    "dpid": 2,
+    "switch_id": "s2",
+    "in_port": 9,
+    "last_seen": 1735689711.55,
+    "is_synthetic": true
+  }
+}

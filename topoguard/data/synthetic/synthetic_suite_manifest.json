@@ -1,0 +1,21 @@
+{
+  "disclaimer": "SYNTHETIC FEATURE-LEVEL EXPERIMENTAL DATA ONLY. Generated offline for defensive ML robustness testing; NOT real network telemetry.",
+  "data_provenance": "synthetic",
+  "source_dataset": "synthetic_feature_suite_v1",
+  "is_synthetic": true,
+  "seed": 42,
+  "num_windows": 40,
+  "window_sec": 3.0,
+  "total_rows": 225,
+  "benign_rows": 160,
+  "anomaly_rows": 65,
+  "pattern_counts": {
+    "normal": 160,
+    "high_volume": 15,
+    "low_rate_distributed": 30,
+    "suspicious_identity": 10,
+    "unusual_traffic": 10
+  },
+  "csv_path": "/app/applet/topoguard/data/synthetic/synthetic_suite.csv",
+  "synthetic_bindings_path": "/app/applet/topoguard/data/synthetic/synthetic_suite_observed_bindings.json"
+}

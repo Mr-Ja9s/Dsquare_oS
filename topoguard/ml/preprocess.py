@@ -96,6 +96,8 @@ def load_and_clean_flows(csv_path: Path) -> pd.DataFrame:
     df["label"] = (df["label"] > 0).astype(int)
 
     # Compute per-window destination fan-in (unique source IPs hitting dst_ip in same window)
+    if "fan_in_count" in df.columns:
+        df = df.drop(columns=["fan_in_count"])
     fan_in = (
         df.groupby(["window_id", "dst_ip"])["src_ip"]
         .nunique()
