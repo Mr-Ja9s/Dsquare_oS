@@ -1,27 +1,13 @@
-# TopoGuard-SDN Python Dependencies (Python 3.10, Ubuntu 22.04 / WSL2)
-# Note: Install PyTorch & PyTorch Geometric using the exact commands in README.md
-# so CPU/CUDA wheels match your machine.
+# TopoGuard-SDN — FastAPI Backend Requirements (Cloud / Render / Python 3.10–3.14)
+#
+# - Local ML/GNN training (PyTorch + PyG + Pandas + Scikit-learn):
+#     pip install -r requirements-ml.txt
+# - Local SDN Controller on Ubuntu 22.04 / WSL2 (Python 3.10 + setuptools<68):
+#     pip install -r requirements-sdn.txt
 
-# SDN Controller (Ryu requires eventlet<=0.33.3 and setuptools<68 on Python 3.10)
-ryu==4.34
-eventlet==0.33.3
-webob==1.8.7
-routes==2.5.1
-tinyrpc==1.1.7
-
-# ML, Graph & Data Processing
-numpy>=1.24.0,<2.0.0
-pandas>=2.0.0,<2.3.0
-scikit-learn>=1.3.0,<1.6.0
-networkx>=3.1,<3.4
-scipy>=1.11.0,<1.14.0
-joblib>=1.3.0
-shap>=0.44.0
-
-# API Server
-fastapi>=0.111.0,<0.116.0
-uvicorn[standard]>=0.30.0,<0.33.0
-pydantic>=2.7.0,<2.10.0
-requests>=2.31.0
-PyYAML>=6.0.1
-python-multipart>=0.0.9
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+requests>=2.32.0
+PyYAML>=6.0.2
+python-multipart>=0.0.12

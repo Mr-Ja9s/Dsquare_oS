@@ -42,15 +42,18 @@ sudo apt-get install -y python3.10 python3.10-venv python3-pip \
   mininet openvswitch-switch openvswitch-common iperf3 curl net-tools iproute2
 sudo service openvswitch-switch start
 
-# 2. Create Python 3.10 virtual environment and install dependencies
+# 2. Create Python 3.10 virtual environment and install dependencies (local Mininet + Ryu + PyG)
 cd topoguard
 python3.10 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip "setuptools<68" wheel
 pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
 pip install torch-geometric==2.5.3
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-ml.txt
+pip install --no-build-isolation -r requirements-sdn.txt
 ```
+
+> **Cloud / Render.com Deployment (FastAPI Backend Only):** Set Root Directory to `topoguard`, Build Command to `pip install -r requirements.txt`, and Start Command to `uvicorn api.main:app --host 0.0.0.0 --port $PORT`. Legacy `ryu==4.34` and heavy ML packages are separated into `requirements-sdn.txt` and `requirements-ml.txt` so cloud deploys succeed cleanly on Python 3.11+.
 
 Quick connectivity check (before Stage 2):
 ```bash

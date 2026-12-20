@@ -19,16 +19,14 @@ Run:
 """
 
 import json
+import os
 import random
 import re
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-import joblib
-import pandas as pd
-import torch
 import yaml
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -47,16 +45,77 @@ from api.schemas import (
     Switch,
     TopologyResponse,
 )
-from ml.explain import PROTOCOL_NAMES, explain_window_prediction
-from ml.graph_builder import (
-    EDGE_FEATURE_DIM,
-    NODE_FEATURE_DIM,
-    build_window_graph,
-    load_topology_meta,
-)
-from ml.models import TopoGuardGAT
 from ml.trust import compute_trust_report, load_observed_bindings
 from ryu_app.mitigation import MitigationSafetyError, RyuMitigationController
+
+PROTOCOL_NAMES: Dict[int, str] = {1: "ICMP", 6: "TCP", 17: "UDP"}
+
+try:
+    import joblib
+    import pandas as pd
+    import torch
+    from ml.explain import PROTOCOL_NAMES as _ML_PROTO_NAMES, explain_window_prediction
+    from ml.graph_builder import (
+        EDGE_FEATURE_DIM,
+        NODE_FEATURE_DIM,
+        build_window_graph,
+        load_topology_meta as _ml_load_topology_meta,
+    )
+    from ml.models import TopoGuardGAT
+
+    PROTOCOL_NAMES = _ML_PROTO_NAMES
+    ML_AVAILABLE = True
+except ImportError:
+    joblib = None  # type: ignore[assignment]
+    pd = None  # type: ignore[assignment]
+    torch = None  # type: ignore[assignment]
+    explain_window_prediction = None  # type: ignore[assignment]
+    build_window_graph = None  # type: ignore[assignment]
+    TopoGuardGAT = None  # type: ignore[assignment]
+    _ml_load_topology_meta = None
+    NODE_FEATURE_DIM = 8
+    EDGE_FEATURE_DIM = 8
+    ML_AVAILABLE = False
+
+
+def load_topology_meta(meta_path: Path) -> dict:
+    """Load Mininet-exported topology metadata, falling back to default 3-switch layout."""
+    if _ml_load_topology_meta is not None:
+        return _ml_load_topology_meta(meta_path)
+    if meta_path.exists():
+        with open(meta_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    hosts = [
+        {
+            "id": f"h{i}",
+            "ip": f"10.0.0.{i}",
+            "mac": f"00:00:00:00:00:{i:02x}",
+            "switch_id": "s2" if i <= 5 else "s3",
+            "switch_port": (i + 1) if i <= 5 else (i - 4),
+            "role": "victim" if i == 9 else "host",
+        }
+        for i in range(1, 10)
+    ]
+    switches = [
+        {"id": "s1", "dpid": "0000000000000001", "dpid_int": 1},
+        {"id": "s2", "dpid": "0000000000000002", "dpid_int": 2},
+        {"id": "s3", "dpid": "0000000000000003", "dpid_int": 3},
+    ]
+    links = [
+        {"source": "s1", "target": "s2"},
+        {"source": "s1", "target": "s3"},
+    ] + [{"source": h["id"], "target": h["switch_id"]} for h in hosts]
+
+    return {
+        "topology": "standard",
+        "controller": {"ip": "127.0.0.1", "port": 6653},
+        "victim_host": "h9",
+        "victim_ip": "10.0.0.9",
+        "switches": switches,
+        "hosts": hosts,
+        "links": links,
+    }
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -83,11 +142,19 @@ app = FastAPI(
     version="1.0.0",
 )
 
-# Explicit CORS allowlist from config.yaml (never wildcard with credentials)
-allowed_origins = API_CFG.get(
-    "cors_origins",
-    ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"],
+# Explicit CORS allowlist from config.yaml + optional CORS_ORIGINS env var
+allowed_origins = list(
+    API_CFG.get(
+        "cors_origins",
+        ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173"],
+    )
 )
+extra_origins = os.environ.get("CORS_ORIGINS", "")
+for origin in extra_origins.split(","):
+    cleaned = origin.strip()
+    if cleaned and cleaned not in allowed_origins:
+        allowed_origins.append(cleaned)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -101,9 +168,13 @@ class BackendState:
     """Holds loaded ML artifacts, Ryu client, and in-memory alert/mitigation history."""
 
     def __init__(self) -> None:
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = (
+            torch.device("cuda" if torch.cuda.is_available() else "cpu")
+            if ML_AVAILABLE and torch is not None
+            else None
+        )
         self.ryu = RyuMitigationController(CONFIG)
-        self.model: Optional[TopoGuardGAT] = None
+        self.model: Optional[Any] = None
         self.model_file: Optional[str] = None
         self.scaler = None
         self.alerts: List[Alert] = []
@@ -113,13 +184,15 @@ class BackendState:
         self._load_ml_artifacts()
 
     def _load_ml_artifacts(self) -> None:
+        if not ML_AVAILABLE or torch is None or TopoGuardGAT is None:
+            return
         scaler_path = ARTIFACTS_DIR / "scaler.joblib"
         # Prefer adversarially hardened model if Stage 5 training has been run
         robust_path = ARTIFACTS_DIR / "best_gnn_robust.pt"
         base_path = ARTIFACTS_DIR / "best_gnn.pt"
         chosen = robust_path if robust_path.exists() else base_path
 
-        if scaler_path.exists():
+        if scaler_path.exists() and joblib is not None:
             try:
                 self.scaler = joblib.load(scaler_path)
             except Exception:
@@ -145,27 +218,40 @@ class BackendState:
         meta_path = PROJECT_ROOT / MON_CFG.get("topology_meta_json", "data/topology_meta.json")
         return load_topology_meta(meta_path)
 
-    def get_live_flows_df(self) -> pd.DataFrame:
+    def get_live_flow_rows(self) -> List[dict]:
         live_json = DATA_DIR / "live_flows.json"
         if live_json.exists():
             try:
                 rows = json.loads(live_json.read_text(encoding="utf-8"))
-                if rows:
-                    df = pd.DataFrame(rows)
-                    df = df[(df["src_ip"] != "0.0.0.0") & (df["dst_ip"] != "0.0.0.0")].copy()
-                    if not df.empty:
-                        df = df.drop(columns=["fan_in_count"], errors="ignore")
-                        fan_in = (
-                            df.groupby(["window_id", "dst_ip"])["src_ip"]
-                            .nunique()
-                            .reset_index(name="fan_in_count")
-                        )
-                        df = df.merge(fan_in, on=["window_id", "dst_ip"], how="left")
-                        df["fan_in_count"] = df["fan_in_count"].fillna(1.0)
-                        return df
+                if isinstance(rows, list):
+                    return [
+                        r
+                        for r in rows
+                        if r.get("src_ip") != "0.0.0.0" and r.get("dst_ip") != "0.0.0.0"
+                    ]
             except Exception:
                 pass
-        return pd.DataFrame()
+        return []
+
+    def get_live_flows_df(self) -> Any:
+        if not ML_AVAILABLE or pd is None:
+            return None
+        rows = self.get_live_flow_rows()
+        if not rows:
+            return pd.DataFrame()
+        try:
+            df = pd.DataFrame(rows)
+            df = df.drop(columns=["fan_in_count"], errors="ignore")
+            fan_in = (
+                df.groupby(["window_id", "dst_ip"])["src_ip"]
+                .nunique()
+                .reset_index(name="fan_in_count")
+            )
+            df = df.merge(fan_in, on=["window_id", "dst_ip"], how="left")
+            df["fan_in_count"] = df["fan_in_count"].fillna(1.0)
+            return df
+        except Exception:
+            return pd.DataFrame()
 
 
 STATE = BackendState()
@@ -216,10 +302,27 @@ def _simulated_flows(topo_meta: dict) -> List[Flow]:
 # ---------- REST Endpoints ----------
 
 
+@app.get("/")
+def root() -> dict:
+    return {
+        "service": "TopoGuard-SDN Security API",
+        "status": "ok",
+        "ml_available": ML_AVAILABLE,
+        "endpoints": [
+            "/api/health",
+            "/api/topology",
+            "/api/flows",
+            "/api/alerts",
+            "/api/predict",
+            "/api/mitigate",
+        ],
+    }
+
+
 @app.get("/api/health", response_model=HealthResponse)
 def get_health() -> HealthResponse:
     ryu_ok, dpids = STATE.ryu.check_ryu_health()
-    live_df = STATE.get_live_flows_df()
+    live_rows = STATE.get_live_flow_rows()
     is_live = ryu_ok and STATE.model is not None
     return HealthResponse(
         status="ok" if is_live else "degraded",
@@ -228,7 +331,7 @@ def get_health() -> HealthResponse:
         switches_online=[int(d) for d in dpids],
         model_loaded=STATE.model is not None,
         model_file=STATE.model_file,
-        active_flow_count=int(len(live_df)),
+        active_flow_count=len(live_rows),
         whitelist_size=len(STATE.ryu.whitelist),
     )
 
@@ -293,28 +396,29 @@ def get_topology() -> TopologyResponse:
 
 @app.get("/api/flows", response_model=List[Flow])
 def get_flows() -> List[Flow]:
-    live_df = STATE.get_live_flows_df()
+    live_rows = STATE.get_live_flow_rows()
     topo_meta = STATE.get_topology_meta()
 
-    if live_df.empty:
+    if not live_rows:
         return _simulated_flows(topo_meta)
 
     now = time.strftime("%H:%M:%S")
     flows: List[Flow] = []
-    for idx, row in enumerate(live_df.tail(100).itertuples(index=False)):
-        proto = PROTOCOL_NAMES.get(int(row.protocol), f"IP-{int(row.protocol)}")
+    for idx, row in enumerate(live_rows[-100:]):
+        proto_num = int(row.get("protocol", 6))
+        proto = PROTOCOL_NAMES.get(proto_num, f"IP-{proto_num}")
         flows.append(
             Flow(
-                id=f"fl-{int(row.window_id)}-{idx}",
-                source_ip=str(row.src_ip),
-                dest_ip=str(row.dst_ip),
-                switch_id=f"s{int(row.dpid)}",
+                id=f"fl-{int(row.get('window_id', 1))}-{idx}",
+                source_ip=str(row.get("src_ip", "0.0.0.0")),
+                dest_ip=str(row.get("dst_ip", "0.0.0.0")),
+                switch_id=f"s{int(row.get('dpid', 1))}",
                 protocol=proto,
-                packets_per_sec=round(float(row.packets_per_sec), 2),
-                bytes_per_sec=round(float(row.bytes_per_sec), 2),
-                duration_sec=round(float(row.duration_sec), 2),
-                inter_arrival_ms=round(float(row.inter_arrival_ms), 2),
-                prediction="DDoS" if int(getattr(row, "label", 0)) == 1 else "Normal",
+                packets_per_sec=round(float(row.get("packets_per_sec", 0.0)), 2),
+                bytes_per_sec=round(float(row.get("bytes_per_sec", 0.0)), 2),
+                duration_sec=round(float(row.get("duration_sec", 0.0)), 2),
+                inter_arrival_ms=round(float(row.get("inter_arrival_ms", 0.0)), 2),
+                prediction="DDoS" if int(row.get("label", 0)) == 1 else "Normal",
                 confidence=95.0,
                 timestamp=now,
             )
@@ -335,33 +439,42 @@ def predict_window(req: Optional[PredictRequest] = None) -> PredictResponse:
     trust_scores_pct = {r["ip"]: float(r["trust_score"]) for r in trust_reports}
 
     # Resolve input flows: explicit request payload -> live Ryu CSV/JSON -> simulation fallback
-    if req and req.flows:
-        rows = [
-            {
-                "window_id": 1,
-                "dpid": f.dpid,
-                "in_port": f.in_port,
-                "src_ip": f.src_ip,
-                "dst_ip": f.dst_ip,
-                "protocol": f.protocol,
-                "packet_count": f.packet_count,
-                "byte_count": f.byte_count,
-                "duration_sec": f.duration_sec,
-                "packets_per_sec": f.packets_per_sec,
-                "bytes_per_sec": f.bytes_per_sec,
-                "inter_arrival_ms": f.inter_arrival_ms,
-                "label": 0,
-            }
-            for f in req.flows
-        ]
-        win_df = pd.DataFrame(rows)
-        fan_in = win_df.groupby("dst_ip")["src_ip"].nunique().reset_index(name="fan_in_count")
-        win_df = win_df.merge(fan_in, on="dst_ip", how="left")
-    else:
-        win_df = STATE.get_live_flows_df()
+    win_df = None
+    if ML_AVAILABLE and pd is not None:
+        if req and req.flows:
+            rows = [
+                {
+                    "window_id": 1,
+                    "dpid": f.dpid,
+                    "in_port": f.in_port,
+                    "src_ip": f.src_ip,
+                    "dst_ip": f.dst_ip,
+                    "protocol": f.protocol,
+                    "packet_count": f.packet_count,
+                    "byte_count": f.byte_count,
+                    "duration_sec": f.duration_sec,
+                    "packets_per_sec": f.packets_per_sec,
+                    "bytes_per_sec": f.bytes_per_sec,
+                    "inter_arrival_ms": f.inter_arrival_ms,
+                    "label": 0,
+                }
+                for f in req.flows
+            ]
+            win_df = pd.DataFrame(rows)
+            fan_in = win_df.groupby("dst_ip")["src_ip"].nunique().reset_index(name="fan_in_count")
+            win_df = win_df.merge(fan_in, on="dst_ip", how="left")
+        else:
+            win_df = STATE.get_live_flows_df()
 
     # Live GNN Inference Path
-    if STATE.model is not None and not win_df.empty:
+    if (
+        ML_AVAILABLE
+        and STATE.model is not None
+        and win_df is not None
+        and not win_df.empty
+        and build_window_graph is not None
+        and explain_window_prediction is not None
+    ):
         graph = build_window_graph(win_df, topo_meta, scaler=STATE.scaler, trust_scores=trust_norm)
         result = explain_window_prediction(
             STATE.model,

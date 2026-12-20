@@ -1,0 +1,10 @@
+# TopoGuard-SDN — Local SDN Controller Dependencies (Ubuntu 22.04 / WSL2, Python 3.10 ONLY)
+# Ryu 4.34 requires Python 3.10 and setuptools<68:
+#   pip install --upgrade pip "setuptools<68" wheel
+#   pip install --no-build-isolation -r requirements-sdn.txt
+
+ryu==4.34
+eventlet==0.33.3
+webob==1.8.7
+routes==2.5.1
+tinyrpc==1.1.7

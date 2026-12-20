@@ -1,0 +1,11 @@
+# TopoGuard-SDN — Local ML & GNN Training Dependencies
+# Install PyTorch & PyTorch Geometric first using the commands in README.md, then:
+#   pip install -r requirements.txt -r requirements-ml.txt
+
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
+networkx>=3.2
+scipy>=1.11.0
+joblib>=1.3.2
+shap>=0.44.0
