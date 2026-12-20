@@ -32,18 +32,18 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className={`pointer-events-auto rounded-2xl border p-4 shadow-2xl ${
                 isDanger
-                  ? 'border-[#E0203F] bg-[#140609] glow-red'
+                  ? 'border-[#D93852] bg-[#180A0D] glow-red'
                   : isSafe
-                  ? 'border-[#12A06F] bg-[#061811] glow-green'
+                  ? 'border-[#3BB78F] bg-[#091B14] glow-green'
                   : 'border-[#2C2C2C] bg-[#111111]'
               }`}
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 shrink-0">
                   {isDanger ? (
-                    <ShieldAlert className="h-4 w-4 text-[#E0203F]" />
+                    <ShieldAlert className="h-4 w-4 text-[#D93852]" />
                   ) : isSafe ? (
-                    <ShieldCheck className="h-4 w-4 text-[#12A06F]" />
+                    <ShieldCheck className="h-4 w-4 text-[#3BB78F]" />
                   ) : (
                     <Info className="h-4 w-4 text-[#B5B5B5]" />
                   )}

@@ -10,10 +10,13 @@
   --color-border-subtle: #1F1F1F;
   --color-border-strong: #2C2C2C;
 
-  --color-royal-green: #0B6E4F;
-  --color-royal-green-bright: #12A06F;
-  --color-royal-red: #B01030;
-  --color-royal-red-bright: #E0203F;
+  /* Metallic Green & Metallic Red Palette */
+  --color-metallic-green: #145943;
+  --color-metallic-green-bright: #3BB78F;
+  --color-metallic-green-glint: #7FE0BE;
+  --color-metallic-red: #8F162B;
+  --color-metallic-red-bright: #D93852;
+  --color-metallic-red-glint: #F28496;
   --color-text-muted: #B5B5B5;
 }
 
@@ -55,12 +58,42 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Brushed metallic green specular rim + ambient glow */
 .glow-green {
-  box-shadow: 0 0 22px -6px rgba(18, 160, 111, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(127, 224, 190, 0.28),
+    0 0 24px -6px rgba(59, 183, 143, 0.42);
 }
 
+/* Brushed metallic red specular rim + ambient glow */
 .glow-red {
-  box-shadow: 0 0 24px -6px rgba(224, 32, 63, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 132, 150, 0.28),
+    0 0 24px -6px rgba(217, 56, 82, 0.46);
+}
+
+/* Anodized metallic green CTA sheen */
+.metallic-green-btn {
+  background-image: linear-gradient(135deg, #0D3E2E 0%, #1E7A5B 50%, #124C39 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(127, 224, 190, 0.38),
+    0 6px 18px -6px rgba(59, 183, 143, 0.4);
+}
+
+.metallic-green-btn:hover {
+  background-image: linear-gradient(135deg, #145943 0%, #2D9C77 50%, #196B50 100%);
+}
+
+/* Anodized metallic red CTA sheen */
+.metallic-red-btn {
+  background-image: linear-gradient(135deg, #640D1D 0%, #B4233C 50%, #7C1224 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 132, 150, 0.36),
+    0 6px 18px -6px rgba(217, 56, 82, 0.45);
+}
+
+.metallic-red-btn:hover {
+  background-image: linear-gradient(135deg, #821327 0%, #D93852 50%, #9A1930 100%);
 }
 
 @keyframes nodeDangerPulse {

@@ -61,8 +61,8 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
         <div
           className={`rounded-2xl border p-5 ${
             spoofedHosts.length > 0
-              ? 'border-[#E0203F] bg-[#140609] glow-red'
-              : 'border-[#0B6E4F]/70 bg-[#07150F]'
+              ? 'border-[#D93852] bg-[#180A0D] glow-red'
+              : 'border-[#145943]/70 bg-[#0A1A14]'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -70,14 +70,14 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
               Spoofing Detection Indicator
             </p>
             {spoofedHosts.length > 0 ? (
-              <ShieldAlert className="h-4 w-4 text-[#E0203F]" />
+              <ShieldAlert className="h-4 w-4 text-[#D93852]" />
             ) : (
-              <ShieldCheck className="h-4 w-4 text-[#12A06F]" />
+              <ShieldCheck className="h-4 w-4 text-[#3BB78F]" />
             )}
           </div>
           <p
             className={`mt-2 text-lg font-bold ${
-              spoofedHosts.length > 0 ? 'text-[#E0203F]' : 'text-[#12A06F]'
+              spoofedHosts.length > 0 ? 'text-[#D93852]' : 'text-[#3BB78F]'
             }`}
           >
             {spoofedHosts.length > 0
@@ -119,7 +119,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
               type="button"
               onClick={handleRunAdversarialTest}
               disabled={testing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#12A06F] bg-[#0B6E4F] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#12A06F] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3BB78F] bg-[#145943] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3BB78F] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               {testing ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -131,7 +131,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
             <button
               type="button"
               onClick={() => onLaunchAttack('spoofing')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3B151D] bg-[#140609] px-3 py-2 text-xs font-semibold text-white hover:border-[#E0203F] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#451822] bg-[#180A0D] px-3 py-2 text-xs font-semibold text-white hover:border-[#D93852] whitespace-nowrap shrink-0"
             >
               Trigger Spoofing Test
             </button>
@@ -141,8 +141,8 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
 
       {/* Adversarial Self-Test Result Drawer / Card */}
       {testResult && (
-        <div className="rounded-2xl border border-[#0B6E4F] bg-[#06140F] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#163327] pb-3">
+        <div className="rounded-2xl border border-[#145943] bg-[#091913] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1D4033] pb-3">
             <div>
               <h3 className="text-sm font-semibold text-white">
                 Adversarial Self-Test Results (Simulated Evasion Traffic)
@@ -151,7 +151,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                 Strategy: {testResult.evasionStrategy} · Budget: {testResult.perturbationBudget}
               </p>
             </div>
-            <span className="font-mono text-xs text-[#12A06F] tabular-nums">
+            <span className="font-mono text-xs text-[#3BB78F] tabular-nums">
               Evaluated at {testResult.ranAt}
             </span>
           </div>
@@ -159,7 +159,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-[#1E1E1E] bg-[#0A0A0A] p-3.5">
               <p className="text-xs text-[#B5B5B5]">Baseline GNN (Before Robust Training)</p>
-              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#E0203F]">
+              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#D93852]">
                 {testResult.baselineAdvAcc}%
               </p>
               <p className="mt-0.5 text-[11px] text-[#B5B5B5]">
@@ -167,9 +167,9 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#0B6E4F] bg-[#0A0A0A] p-3.5">
+            <div className="rounded-xl border border-[#145943] bg-[#0A0A0A] p-3.5">
               <p className="text-xs text-[#B5B5B5]">Proposed GNN (After Robust Training)</p>
-              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#12A06F]">
+              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#3BB78F]">
                 {testResult.proposedAdvAcc}%
               </p>
               <p className="mt-0.5 text-[11px] text-[#B5B5B5]">
@@ -189,7 +189,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
 
             <div className="rounded-xl border border-[#1E1E1E] bg-[#0A0A0A] p-3.5">
               <p className="text-xs text-[#B5B5B5]">Spoofed Binding Catch Rate</p>
-              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#12A06F]">
+              <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-[#3BB78F]">
                 {testResult.spoofingCatchRate}%
               </p>
               <p className="mt-0.5 text-[11px] text-[#B5B5B5]">
@@ -230,7 +230,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                     <tr
                       key={h.id}
                       className={
-                        mismatch ? 'bg-[#16060A]' : 'hover:bg-[#111111]'
+                        mismatch ? 'bg-[#1A0A0E]' : 'hover:bg-[#111111]'
                       }
                     >
                       <td className="py-2.5 pr-3 font-mono text-white">
@@ -238,7 +238,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                       </td>
                       <td
                         className={`py-2.5 px-2 font-mono ${
-                          mismatch ? 'text-[#E0203F] font-semibold' : 'text-[#B5B5B5]'
+                          mismatch ? 'text-[#D93852] font-semibold' : 'text-[#B5B5B5]'
                         }`}
                       >
                         {h.mac}
@@ -250,8 +250,8 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                         <span
                           className={`inline-flex rounded-md border px-2 py-0.5 font-semibold ${
                             mismatch
-                              ? 'border-[#E0203F] bg-[#B01030]/25 text-[#E0203F]'
-                              : 'border-[#0B6E4F] bg-[#0B6E4F]/15 text-[#12A06F]'
+                              ? 'border-[#D93852] bg-[#8F162B]/25 text-[#D93852]'
+                              : 'border-[#145943] bg-[#145943]/15 text-[#3BB78F]'
                           }`}
                         >
                           {mismatch ? 'Spoofing Detected' : 'Verified'}
@@ -265,7 +265,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                               style={{
                                 width: `${h.trustScore}%`,
                                 backgroundColor:
-                                  h.trustScore < 55 ? '#E0203F' : '#12A06F',
+                                  h.trustScore < 55 ? '#D93852' : '#3BB78F',
                               }}
                             />
                           </div>
@@ -328,14 +328,14 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
                 <Bar
                   dataKey="baselineGnn"
                   name="Baseline GNN (%)"
-                  fill="#B01030"
+                  fill="#8F162B"
                   radius={[5, 5, 0, 0]}
                   barSize={18}
                 />
                 <Bar
                   dataKey="proposedGnn"
                   name="Proposed Robust GNN (%)"
-                  fill="#12A06F"
+                  fill="#3BB78F"
                   radius={[5, 5, 0, 0]}
                   barSize={18}
                 />

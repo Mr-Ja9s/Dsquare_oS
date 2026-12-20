@@ -75,7 +75,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
             <button
               type="button"
               onClick={handleDownloadJson}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#12A06F] bg-[#0B6E4F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#12A06F] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3BB78F] bg-[#145943] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3BB78F] whitespace-nowrap shrink-0"
             >
               <Download className="h-3.5 w-3.5" />
               Download Report (JSON)
@@ -83,7 +83,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2B2B2B] bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#12A06F] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2B2B2B] bg-[#111111] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#3BB78F] whitespace-nowrap shrink-0"
             >
               <Printer className="h-3.5 w-3.5" />
               Export PDF Report
@@ -103,7 +103,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
         </div>
         <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
           <p className="text-xs text-[#B5B5B5]">Verified Mitigations</p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#12A06F]">
+          <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#3BB78F]">
             {verifiedCount}
           </p>
           <p className="mt-1 text-xs text-[#B5B5B5]">Closed-loop traffic recovery confirmed</p>
@@ -150,14 +150,14 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
               <Bar
                 dataKey="peakPps"
                 name="Peak Attack Traffic (pps)"
-                fill="#E0203F"
+                fill="#D93852"
                 radius={[6, 6, 0, 0]}
                 barSize={28}
               />
               <Bar
                 dataKey="postMitigationPps"
                 name="After Mitigation (pps)"
-                fill="#12A06F"
+                fill="#3BB78F"
                 radius={[6, 6, 0, 0]}
                 barSize={28}
               />
@@ -203,7 +203,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
                   <td className="py-3 px-3 font-mono text-[#B5B5B5]">
                     {inc.sourceIps.join(', ')}
                   </td>
-                  <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-[#E0203F]">
+                  <td className="py-3 px-3 text-right font-mono tabular-nums font-semibold text-[#D93852]">
                     {inc.peakRiskScore}/100
                   </td>
                   <td className="py-3 px-3 text-[#B5B5B5]">{inc.actionTaken}</td>
@@ -211,8 +211,8 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
                     <span
                       className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold ${
                         inc.status === 'Verified'
-                          ? 'border-[#0B6E4F] bg-[#0B6E4F]/20 text-[#12A06F]'
-                          : 'border-[#E0203F] bg-[#B01030]/20 text-[#E0203F]'
+                          ? 'border-[#145943] bg-[#145943]/20 text-[#3BB78F]'
+                          : 'border-[#D93852] bg-[#8F162B]/20 text-[#D93852]'
                       }`}
                     >
                       {inc.status === 'Verified' && <ShieldCheck className="h-3 w-3" />}

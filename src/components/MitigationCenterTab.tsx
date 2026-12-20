@@ -81,8 +81,8 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
             Human-in-the-loop admin approval prevents false-positive service disruption on high-severity drops.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-            <div className="rounded-xl border border-[#0B6E4F]/60 bg-[#071610] p-3">
-              <p className="font-semibold text-[#12A06F]">Low Risk (0–39)</p>
+            <div className="rounded-xl border border-[#145943]/60 bg-[#0A1A14] p-3">
+              <p className="font-semibold text-[#3BB78F]">Low Risk (0–39)</p>
               <p className="mt-1 text-white">Action: Monitor</p>
               <p className="mt-0.5 text-[#B5B5B5]">Mirror flow telemetry to controller</p>
             </div>
@@ -91,8 +91,8 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
               <p className="mt-1 text-white">Action: Rate-limit</p>
               <p className="mt-0.5 text-[#B5B5B5]">Attach OpenFlow Meter Band #10</p>
             </div>
-            <div className="rounded-xl border border-[#B01030]/70 bg-[#150609] p-3">
-              <p className="font-semibold text-[#E0203F]">High / Critical (70–100)</p>
+            <div className="rounded-xl border border-[#8F162B]/70 bg-[#19090D] p-3">
+              <p className="font-semibold text-[#D93852]">High / Critical (70–100)</p>
               <p className="mt-1 text-white">Action: Block source</p>
               <p className="mt-0.5 text-[#B5B5B5]">Priority 40000 drop rule after approval</p>
             </div>
@@ -103,11 +103,11 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
         <div
           className={`lg:col-span-5 rounded-2xl border p-5 flex flex-col justify-between ${
             snapshot.lifecycleState === 'Verified'
-              ? 'border-[#12A06F] bg-[#061811] glow-green'
+              ? 'border-[#3BB78F] bg-[#091B14] glow-green'
               : snapshot.lifecycleState === 'Mitigating'
               ? 'border-[#2E2E2E] bg-[#111111]'
               : pendingMitigations.length > 0
-              ? 'border-[#E0203F] bg-[#140609] glow-red'
+              ? 'border-[#D93852] bg-[#180A0D] glow-red'
               : 'border-[#1F1F1F] bg-[#0A0A0A]'
           }`}
         >
@@ -119,9 +119,9 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
               <h3
                 className={`mt-1.5 text-lg font-bold ${
                   snapshot.lifecycleState === 'Verified'
-                    ? 'text-[#12A06F]'
+                    ? 'text-[#3BB78F]'
                     : pendingMitigations.length > 0
-                    ? 'text-[#E0203F]'
+                    ? 'text-[#D93852]'
                     : 'text-white'
                 }`}
               >
@@ -135,9 +135,9 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
               </h3>
             </div>
             {snapshot.lifecycleState === 'Verified' ? (
-              <ShieldCheck className="h-6 w-6 text-[#12A06F]" />
+              <ShieldCheck className="h-6 w-6 text-[#3BB78F]" />
             ) : pendingMitigations.length > 0 ? (
-              <ShieldAlert className="h-6 w-6 text-[#E0203F]" />
+              <ShieldAlert className="h-6 w-6 text-[#D93852]" />
             ) : (
               <ShieldCheck className="h-6 w-6 text-[#B5B5B5]" />
             )}
@@ -157,7 +157,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
             <button
               type="button"
               onClick={onApproveAll}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#12A06F] bg-[#0B6E4F] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#12A06F]"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#3BB78F] bg-[#145943] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3BB78F]"
             >
               <CheckCircle2 className="h-4 w-4" />
               Approve All Pending ({pendingMitigations.length})
@@ -183,7 +183,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
 
           {snapshot.mitigations.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-[#1A1A1A] bg-[#070707] py-12 px-4 text-center">
-              <ShieldCheck className="h-8 w-8 text-[#12A06F]" />
+              <ShieldCheck className="h-8 w-8 text-[#3BB78F]" />
               <p className="mt-3 text-sm font-semibold text-white">
                 No Pending or Executed Mitigations
               </p>
@@ -193,7 +193,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
               <button
                 type="button"
                 onClick={() => onLaunchAttack('ddos')}
-                className="mt-4 rounded-xl border border-[#E0203F] bg-[#B01030] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E0203F]"
+                className="mt-4 rounded-xl border border-[#D93852] bg-[#8F162B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D93852]"
               >
                 Launch DDoS Simulation
               </button>
@@ -211,7 +211,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                     onClick={() => setSelectedRuleMitId(mit.id)}
                     className={`cursor-pointer rounded-xl border p-4 transition-colors ${
                       isSelected
-                        ? 'border-[#12A06F] bg-[#101614]'
+                        ? 'border-[#3BB78F] bg-[#101614]'
                         : 'border-[#1E1E1E] bg-[#111111] hover:border-[#333333]'
                     }`}
                   >
@@ -227,7 +227,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                         <span className="text-[#555555]">·</span>
                         <span
                           className={`font-mono font-semibold tabular-nums ${
-                            mit.riskScore >= 70 ? 'text-[#E0203F]' : 'text-[#12A06F]'
+                            mit.riskScore >= 70 ? 'text-[#D93852]' : 'text-[#3BB78F]'
                           }`}
                         >
                           Risk {mit.riskScore} ({mit.tier} Tier)
@@ -237,9 +237,9 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                       <span
                         className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                           mit.status === 'Verified'
-                            ? 'border-[#12A06F] bg-[#0B6E4F]/20 text-[#12A06F]'
+                            ? 'border-[#3BB78F] bg-[#145943]/20 text-[#3BB78F]'
                             : mit.status === 'Pending'
-                            ? 'border-[#E0203F] bg-[#B01030]/25 text-[#E0203F]'
+                            ? 'border-[#D93852] bg-[#8F162B]/25 text-[#D93852]'
                             : 'border-[#333333] bg-[#181818] text-[#B5B5B5]'
                         }`}
                       >
@@ -266,7 +266,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                               [mit.id]: e.target.value as MitigationActionType,
                             }))
                           }
-                          className="h-8 rounded-lg border border-[#2B2B2B] bg-[#0A0A0A] px-2.5 text-xs text-white focus:border-[#12A06F] focus:outline-none disabled:opacity-70"
+                          className="h-8 rounded-lg border border-[#2B2B2B] bg-[#0A0A0A] px-2.5 text-xs text-white focus:border-[#3BB78F] focus:outline-none disabled:opacity-70"
                         >
                           {ACTION_OPTIONS.map((opt) => (
                             <option key={opt} value={opt}>
@@ -285,7 +285,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                               e.stopPropagation();
                               onDecideMitigation(mit.id, 'approve', chosen);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#12A06F] bg-[#0B6E4F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#12A06F] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#3BB78F] bg-[#145943] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#3BB78F] whitespace-nowrap shrink-0"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Approve
@@ -296,7 +296,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                               e.stopPropagation();
                               onDecideMitigation(mit.id, 'reject');
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#3B151D] bg-[#1A070B] px-3 py-1.5 text-xs font-semibold text-[#E0203F] hover:border-[#E0203F] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#451822] bg-[#1E0A0F] px-3 py-1.5 text-xs font-semibold text-[#D93852] hover:border-[#D93852] whitespace-nowrap shrink-0"
                           >
                             <XCircle className="h-3.5 w-3.5" />
                             Reject
@@ -320,12 +320,12 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
           <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-5">
             <div className="flex items-center justify-between border-b border-[#1F1F1F] pb-3">
               <div className="flex items-center gap-2">
-                <Terminal className="h-4 w-4 text-[#12A06F]" />
+                <Terminal className="h-4 w-4 text-[#3BB78F]" />
                 <h3 className="text-sm font-semibold text-white">
                   Simulated Ryu OpenFlow 1.3 Rule
                 </h3>
               </div>
-              <span className="font-mono text-xs text-[#12A06F]">
+              <span className="font-mono text-xs text-[#3BB78F]">
                 {previewRule.method} {previewRule.endpoint}
               </span>
             </div>
@@ -335,7 +335,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
               <span className="font-semibold text-white">{previewAction}</span>:
             </p>
 
-            <pre className="mt-3 overflow-x-auto rounded-xl border border-[#1E1E1E] bg-[#050505] p-4 font-mono text-xs leading-relaxed text-[#12A06F]">
+            <pre className="mt-3 overflow-x-auto rounded-xl border border-[#1E1E1E] bg-[#050505] p-4 font-mono text-xs leading-relaxed text-[#3BB78F]">
               {JSON.stringify(previewRule.payload, null, 2)}
             </pre>
           </div>
@@ -358,7 +358,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                 {blockedHosts.map((host) => (
                   <div
                     key={host.id}
-                    className="flex items-center justify-between rounded-xl border border-[#3B151D] bg-[#140609] px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-xl border border-[#451822] bg-[#180A0D] px-3.5 py-2.5"
                   >
                     <div>
                       <p className="font-mono text-xs font-semibold text-white">
@@ -371,7 +371,7 @@ export const MitigationCenterTab: React.FC<MitigationCenterTabProps> = ({
                     <button
                       type="button"
                       onClick={() => onReleaseBlock(host.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#0B6E4F] bg-[#071F17] px-3 py-1.5 text-xs font-semibold text-[#12A06F] hover:bg-[#0B6E4F] hover:text-white whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#145943] bg-[#0A1E17] px-3 py-1.5 text-xs font-semibold text-[#3BB78F] hover:bg-[#145943] hover:text-white whitespace-nowrap shrink-0"
                     >
                       <Unlock className="h-3.5 w-3.5" />
                       Release Block

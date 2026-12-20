@@ -128,8 +128,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
             <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
               <polygon
                 points="8,1 14,4.5 14,11.5 8,15 2,11.5 2,4.5"
-                fill="#0B6E4F"
-                stroke="#12A06F"
+                fill="#145943"
+                stroke="#3BB78F"
                 strokeWidth="1.2"
               />
             </svg>
@@ -143,8 +143,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                 width="11"
                 height="11"
                 rx="2.5"
-                fill="#0B6E4F"
-                stroke="#12A06F"
+                fill="#145943"
+                stroke="#3BB78F"
                 strokeWidth="1.2"
               />
             </svg>
@@ -156,8 +156,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                 cx="7"
                 cy="7"
                 r="5.5"
-                fill="#0B6E4F"
-                stroke="#12A06F"
+                fill="#145943"
+                stroke="#3BB78F"
                 strokeWidth="1.2"
               />
             </svg>
@@ -169,8 +169,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                 cx="7"
                 cy="7"
                 r="5.5"
-                fill="#B01030"
-                stroke="#E0203F"
+                fill="#8F162B"
+                stroke="#D93852"
                 strokeWidth="1.2"
               />
             </svg>
@@ -182,7 +182,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242424] bg-[#111111] text-[#B5B5B5] transition-colors hover:border-[#12A06F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242424] bg-[#111111] text-[#B5B5B5] transition-colors hover:border-[#3BB78F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F]"
             aria-label="Zoom in topology"
             title="Zoom in"
           >
@@ -191,7 +191,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.15).toFixed(2))))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242424] bg-[#111111] text-[#B5B5B5] transition-colors hover:border-[#12A06F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#242424] bg-[#111111] text-[#B5B5B5] transition-colors hover:border-[#3BB78F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F]"
             aria-label="Zoom out topology"
             title="Zoom out"
           >
@@ -203,7 +203,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
               setZoom(1);
               setOffsets({});
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#242424] bg-[#111111] px-2.5 text-xs text-[#B5B5B5] transition-colors hover:border-[#12A06F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F] whitespace-nowrap shrink-0"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#242424] bg-[#111111] px-2.5 text-xs text-[#B5B5B5] transition-colors hover:border-[#3BB78F] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F] whitespace-nowrap shrink-0"
             title="Reset graph layout"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -252,6 +252,21 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
+            <linearGradient id="metallic-green-node" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#268768" />
+              <stop offset="50%" stopColor="#124A38" />
+              <stop offset="100%" stopColor="#08241B" />
+            </linearGradient>
+            <linearGradient id="metallic-red-node" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#D93852" />
+              <stop offset="50%" stopColor="#8F162B" />
+              <stop offset="100%" stopColor="#4A0A16" />
+            </linearGradient>
+            <linearGradient id="metallic-target-node" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#7C1327" />
+              <stop offset="55%" stopColor="#3B0A14" />
+              <stop offset="100%" stopColor="#1C050A" />
+            </linearGradient>
           </defs>
 
           <rect
@@ -314,10 +329,10 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
             const strokeColor = link.isBlocked
               ? '#3A1118'
               : link.isAttackPath
-              ? '#E0203F'
+              ? '#D93852'
               : isControl
-              ? '#2F4F44'
-              : '#0B6E4F';
+              ? '#33594C'
+              : '#145943';
 
             return (
               <g key={link.id}>
@@ -342,7 +357,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
-                    stroke={link.isAttackPath ? '#FFFFFF' : '#12A06F'}
+                    stroke={link.isAttackPath ? '#FFFFFF' : '#3BB78F'}
                     strokeWidth={link.isAttackPath ? 2 : 1.3}
                     strokeOpacity={link.isAttackPath ? 0.78 : 0.55}
                     strokeDasharray={link.isAttackPath ? '6 14' : '3 18'}
@@ -362,8 +377,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
             const pos = nodePositions[controller.id];
             const isSelected = selectedNodeId === controller.id;
             const isDanger = controller.status === 'suspicious';
-            const fill = isDanger ? '#2A070E' : '#06261C';
-            const stroke = isDanger ? '#E0203F' : '#12A06F';
+            const fill = isDanger ? 'url(#metallic-red-node)' : 'url(#metallic-green-node)';
+            const stroke = isDanger ? '#D93852' : '#3BB78F';
 
             return (
               <g
@@ -428,8 +443,8 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
             const pos = nodePositions[sw.id];
             const isSelected = selectedNodeId === sw.id;
             const isDanger = sw.status === 'suspicious';
-            const fill = isDanger ? '#2C080F' : '#07291E';
-            const stroke = isDanger ? '#E0203F' : '#12A06F';
+            const fill = isDanger ? 'url(#metallic-red-node)' : 'url(#metallic-green-node)';
+            const stroke = isDanger ? '#D93852' : '#3BB78F';
 
             return (
               <g
@@ -449,7 +464,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     height="48"
                     rx="11"
                     fill="none"
-                    stroke="#E0203F"
+                    stroke="#D93852"
                     strokeWidth="2"
                     className="animate-danger-ring"
                   />
@@ -515,20 +530,20 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
             const fill = isBlocked
               ? '#111111'
               : isSuspicious
-              ? '#B01030'
+              ? 'url(#metallic-red-node)'
               : isTarget
-              ? '#3D0712'
+              ? 'url(#metallic-target-node)'
               : isRateLimited
               ? '#111111'
-              : '#072B1F';
+              : 'url(#metallic-green-node)';
 
             const stroke = isBlocked
-              ? '#B01030'
+              ? '#8F162B'
               : isSuspicious || isTarget
-              ? '#E0203F'
+              ? '#D93852'
               : isRateLimited
               ? '#B5B5B5'
-              : '#12A06F';
+              : '#3BB78F';
 
             return (
               <g
@@ -546,7 +561,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     cy={pos.y}
                     r="21"
                     fill="none"
-                    stroke="#E0203F"
+                    stroke="#D93852"
                     strokeWidth="2"
                     className="animate-danger-ring"
                   />
@@ -604,7 +619,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     x={pos.x}
                     y={pos.y - 24}
                     textAnchor="middle"
-                    fill="#E0203F"
+                    fill="#D93852"
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
@@ -617,7 +632,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     x={pos.x}
                     y={pos.y - 24}
                     textAnchor="middle"
-                    fill="#E0203F"
+                    fill="#D93852"
                     fontSize="9"
                     fontWeight="600"
                     fontFamily="JetBrains Mono, monospace"
@@ -630,7 +645,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
                     x={pos.x}
                     y={pos.y - 24}
                     textAnchor="middle"
-                    fill="#E0203F"
+                    fill="#D93852"
                     fontSize="9"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"

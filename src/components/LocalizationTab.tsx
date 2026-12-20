@@ -53,14 +53,14 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
         <div
           className={`rounded-2xl border p-5 ${
             targetHost
-              ? 'border-[#B01030] bg-[#130609] glow-red'
+              ? 'border-[#8F162B] bg-[#17090C] glow-red'
               : 'border-[#1F1F1F] bg-[#0A0A0A]'
           }`}
         >
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-[#B5B5B5]">Identified Target Host</p>
             <Crosshair
-              className={`h-4 w-4 ${targetHost ? 'text-[#E0203F]' : 'text-[#12A06F]'}`}
+              className={`h-4 w-4 ${targetHost ? 'text-[#D93852]' : 'text-[#3BB78F]'}`}
             />
           </div>
           {targetHost ? (
@@ -70,14 +70,14 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
               </p>
               <p className="mt-1 text-xs text-[#B5B5B5]">
                 {targetHost.role} on {targetHost.switchId}:eth{targetHost.switchPort} · Receiving{' '}
-                <span className="font-mono text-[#E0203F] tabular-nums">
+                <span className="font-mono text-[#D93852] tabular-nums">
                   {targetHost.packetsPerSec.toLocaleString()} pps
                 </span>
               </p>
             </>
           ) : (
             <>
-              <p className="mt-2 text-lg font-semibold text-[#12A06F]">
+              <p className="mt-2 text-lg font-semibold text-[#3BB78F]">
                 No Host Under Attack
               </p>
               <p className="mt-1 text-xs text-[#B5B5B5]">
@@ -106,7 +106,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
               <button
                 type="button"
                 onClick={() => onLaunchAttack('ddos')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E0203F] bg-[#B01030] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E0203F] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D93852] bg-[#8F162B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#D93852] whitespace-nowrap shrink-0"
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
                 Run DDoS Localization Demo
@@ -115,7 +115,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('mitigation')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E0203F] bg-[#B01030] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E0203F] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D93852] bg-[#8F162B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#D93852] whitespace-nowrap shrink-0"
               >
                 Mitigate Ranked Sources
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -173,7 +173,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
                       </td>
                       <td
                         className={`py-3 px-2 text-right font-mono tabular-nums font-bold ${
-                          isHigh ? 'text-[#E0203F]' : 'text-[#12A06F]'
+                          isHigh ? 'text-[#D93852]' : 'text-[#3BB78F]'
                         }`}
                       >
                         {host.riskContribution}
@@ -185,7 +185,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
                               className="h-full rounded-full transition-all duration-300"
                               style={{
                                 width: `${top1Prob}%`,
-                                backgroundColor: isHigh ? '#E0203F' : '#0B6E4F',
+                                backgroundColor: isHigh ? '#D93852' : '#145943',
                               }}
                             />
                           </div>
@@ -201,7 +201,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
                               className="h-full rounded-full transition-all duration-300"
                               style={{
                                 width: `${top3Prob}%`,
-                                backgroundColor: isHigh ? '#B01030' : '#12A06F',
+                                backgroundColor: isHigh ? '#8F162B' : '#3BB78F',
                               }}
                             />
                           </div>
@@ -244,7 +244,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
                 {snapshot.attackPaths.map((p, idx) => (
                   <span
                     key={idx}
-                    className="rounded-lg border border-[#3E131D] bg-[#16060A] px-2.5 py-1.5 font-mono text-xs text-white"
+                    className="rounded-lg border border-[#471823] bg-[#1A0A0E] px-2.5 py-1.5 font-mono text-xs text-white"
                   >
                     {p.join(' → ')}
                   </span>

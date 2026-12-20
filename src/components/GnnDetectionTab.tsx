@@ -129,7 +129,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                 key={stage.title}
                 className={`relative rounded-xl border p-4 ${
                   isAlertStage
-                    ? 'border-[#B01030] bg-[#140609]'
+                    ? 'border-[#8F162B] bg-[#180A0D]'
                     : 'border-[#1F1F1F] bg-[#111111]'
                 }`}
               >
@@ -137,7 +137,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   <span className="font-mono text-[#B5B5B5]">{stage.step}</span>
                   <span
                     className={`font-mono font-semibold ${
-                      isAlertStage ? 'text-[#E0203F]' : 'text-[#12A06F]'
+                      isAlertStage ? 'text-[#D93852]' : 'text-[#3BB78F]'
                     }`}
                   >
                     {idx < 4 ? '→' : '●'}
@@ -174,7 +174,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search IP, protocol, switch..."
-                className="h-9 w-56 rounded-xl border border-[#242424] bg-[#111111] pl-8 pr-3 text-xs text-white placeholder-[#777777] focus:border-[#12A06F] focus:outline-none"
+                className="h-9 w-56 rounded-xl border border-[#242424] bg-[#111111] pl-8 pr-3 text-xs text-white placeholder-[#777777] focus:border-[#3BB78F] focus:outline-none"
               />
             </div>
 
@@ -187,8 +187,8 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     predictionFilter === status
                       ? status === 'DDoS'
-                        ? 'bg-[#B01030] text-white'
-                        : 'bg-[#0B6E4F] text-white'
+                        ? 'bg-[#8F162B] text-white'
+                        : 'bg-[#145943] text-white'
                       : 'text-[#B5B5B5] hover:text-white'
                   }`}
                 >
@@ -201,7 +201,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
               value={protocolFilter}
               onChange={(e) => setProtocolFilter(e.target.value)}
               aria-label="Filter by protocol"
-              className="h-9 rounded-xl border border-[#242424] bg-[#111111] px-3 text-xs text-white focus:border-[#12A06F] focus:outline-none"
+              className="h-9 rounded-xl border border-[#242424] bg-[#111111] px-3 text-xs text-white focus:border-[#3BB78F] focus:outline-none"
             >
               <option value="ALL">All Protocols</option>
               <option value="TCP SYN">TCP SYN</option>
@@ -278,7 +278,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                     <tr
                       key={flow.id}
                       className={`transition-colors hover:bg-[#111111] ${
-                        isAttack ? 'bg-[#130609]/60' : ''
+                        isAttack ? 'bg-[#17090C]/60' : ''
                       }`}
                     >
                       <td className="py-3 pr-4 font-mono tabular-nums text-white">
@@ -303,8 +303,8 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                         <span
                           className={`inline-flex rounded-md border px-2 py-0.5 font-semibold ${
                             isAttack
-                              ? 'border-[#E0203F] bg-[#B01030]/25 text-[#E0203F]'
-                              : 'border-[#0B6E4F] bg-[#0B6E4F]/15 text-[#12A06F]'
+                              ? 'border-[#D93852] bg-[#8F162B]/25 text-[#D93852]'
+                              : 'border-[#145943] bg-[#145943]/15 text-[#3BB78F]'
                           }`}
                         >
                           {flow.prediction}
@@ -357,7 +357,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   key={row.model}
                   className={
                     row.isProposed
-                      ? 'bg-[#071D15] font-semibold text-white'
+                      ? 'bg-[#0A1E17] font-semibold text-white'
                       : 'text-[#B5B5B5] hover:bg-[#111111]'
                   }
                 >
@@ -368,7 +368,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   </td>
                   <td
                     className={`py-3.5 px-3 text-right font-mono tabular-nums ${
-                      row.isProposed ? 'text-[#12A06F]' : 'text-white'
+                      row.isProposed ? 'text-[#3BB78F]' : 'text-white'
                     }`}
                   >
                     {row.accuracy.toFixed(1)}%
@@ -384,7 +384,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   </td>
                   <td
                     className={`py-3.5 px-3 text-right font-mono tabular-nums ${
-                      row.fpr > 2 ? 'text-[#E0203F]' : 'text-[#12A06F]'
+                      row.fpr > 2 ? 'text-[#D93852]' : 'text-[#3BB78F]'
                     }`}
                   >
                     {row.fpr.toFixed(1)}%
@@ -413,36 +413,36 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
           </div>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="rounded-xl border border-[#0B6E4F] bg-[#071F17] p-4">
+            <div className="rounded-xl border border-[#145943] bg-[#0A1E17] p-4">
               <p className="text-xs text-[#B5B5B5]">True Negative (Normal)</p>
-              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#12A06F]">
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#3BB78F]">
                 {cm.trueNegative.toLocaleString()}
               </p>
               <p className="mt-1 font-mono text-xs text-[#B5B5B5]">
                 {((cm.trueNegative / totalSamples) * 100).toFixed(1)}% of total
               </p>
             </div>
-            <div className="rounded-xl border border-[#3B151D] bg-[#14070A] p-4">
+            <div className="rounded-xl border border-[#451822] bg-[#180A0D] p-4">
               <p className="text-xs text-[#B5B5B5]">False Positive</p>
-              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#E0203F]">
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#D93852]">
                 {cm.falsePositive.toLocaleString()}
               </p>
               <p className="mt-1 font-mono text-xs text-[#B5B5B5]">
                 {((cm.falsePositive / totalSamples) * 100).toFixed(2)}% FPR
               </p>
             </div>
-            <div className="rounded-xl border border-[#3B151D] bg-[#14070A] p-4">
+            <div className="rounded-xl border border-[#451822] bg-[#180A0D] p-4">
               <p className="text-xs text-[#B5B5B5]">False Negative</p>
-              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#E0203F]">
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#D93852]">
                 {cm.falseNegative.toLocaleString()}
               </p>
               <p className="mt-1 font-mono text-xs text-[#B5B5B5]">
                 {((cm.falseNegative / totalSamples) * 100).toFixed(2)}% missed
               </p>
             </div>
-            <div className="rounded-xl border border-[#0B6E4F] bg-[#071F17] p-4">
+            <div className="rounded-xl border border-[#145943] bg-[#0A1E17] p-4">
               <p className="text-xs text-[#B5B5B5]">True Positive (DDoS)</p>
-              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#12A06F]">
+              <p className="mt-2 font-mono text-2xl font-bold tabular-nums text-[#3BB78F]">
                 {cm.truePositive.toLocaleString()}
               </p>
               <p className="mt-1 font-mono text-xs text-[#B5B5B5]">
@@ -463,7 +463,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                 True Positive Rate vs False Positive Rate across threshold sweeps
               </p>
             </div>
-            <span className="font-mono text-xs text-[#12A06F] tabular-nums">
+            <span className="font-mono text-xs text-[#3BB78F] tabular-nums">
               Proposed AUC = 0.994
             </span>
           </div>
@@ -513,7 +513,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   type="monotone"
                   dataKey="proposedGnn"
                   name="Proposed Robust GNN"
-                  stroke="#12A06F"
+                  stroke="#3BB78F"
                   strokeWidth={2.5}
                   dot={false}
                 />
@@ -538,7 +538,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
                   type="monotone"
                   dataKey="randomForest"
                   name="Random Forest"
-                  stroke="#B01030"
+                  stroke="#8F162B"
                   strokeWidth={1.5}
                   strokeDasharray="3 3"
                   dot={false}

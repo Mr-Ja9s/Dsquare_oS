@@ -1,5 +1,5 @@
-import React from 'react';
-import { GraduationCap, Layers, Server, Cpu } from 'lucide-react';
+import React, { useState } from 'react';
+import { Layers, Server, Cpu } from 'lucide-react';
 
 const ARCHITECTURE_STEPS = [
   {
@@ -71,13 +71,51 @@ const ARCHITECTURE_STEPS = [
 ];
 
 export const AboutArchitectureTab: React.FC = () => {
+  const [bannerFailed, setBannerFailed] = useState(false);
+
   return (
     <div className="space-y-6">
+      {/* Real-World SDN Backbone Editorial Banner */}
+      <div className="relative overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-5 p-6 flex flex-col justify-center space-y-3">
+            <p className="text-xs font-medium text-[#3BB78F]">
+              Real-World SDN Hardware Alignment
+            </p>
+            <h2 className="text-xl font-bold tracking-tight text-white [text-wrap:balance]">
+              From Fiber Switch Fabrics to Closed-Loop Graph Defense
+            </h2>
+            <p className="text-xs leading-relaxed text-[#B5B5B5]">
+              Every module in this dashboard mirrors a production Software-Defined Networking stack—connecting OpenFlow 1.3 switch telemetry directly to PyTorch Geometric inference and approval-gated Ryu mitigation rules.
+            </p>
+          </div>
+          <div className="lg:col-span-7 relative min-h-[200px] lg:min-h-[240px] border-t lg:border-t-0 lg:border-l border-[#1F1F1F]">
+            {bannerFailed ? (
+              <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#091B14] via-[#0A0A0A] to-[#1A0A0E] p-6 text-center">
+                <Layers className="h-8 w-8 text-[#3BB78F]" />
+                <p className="mt-2 text-xs text-[#B5B5B5]">
+                  OpenFlow 1.3 Enterprise Switch Hardware
+                </p>
+              </div>
+            ) : (
+              <img
+                src="/src/assets/images/realworld_fiber_backbone_1797679528048.jpg"
+                alt="Enterprise dark metal core switch blades and SFP fiber-optic transceivers"
+                referrerPolicy="no-referrer"
+                onError={() => setBannerFailed(true)}
+                className="h-full w-full object-cover"
+              />
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+          </div>
+        </div>
+      </div>
+
       {/* Architecture Diagram */}
       <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F1F1F] pb-4">
           <div className="flex items-center gap-2.5">
-            <Layers className="h-5 w-5 text-[#12A06F]" />
+            <Layers className="h-5 w-5 text-[#3BB78F]" />
             <div>
               <h2 className="text-base font-semibold text-white">
                 End-to-End TopoGuard-SDN System Architecture
@@ -87,7 +125,7 @@ export const AboutArchitectureTab: React.FC = () => {
               </p>
             </div>
           </div>
-          <span className="font-mono text-xs text-[#12A06F]">11-Stage Closed Loop</span>
+          <span className="font-mono text-xs text-[#3BB78F]">11-Stage Closed Loop</span>
         </div>
 
         {/* Visual Flow Chain */}
@@ -99,7 +137,7 @@ export const AboutArchitectureTab: React.FC = () => {
             >
               <div>
                 <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#12A06F] font-semibold">
+                  <span className="text-[#3BB78F] font-semibold">
                     {stage.index}
                   </span>
                   <span className="text-[#B5B5B5]">
@@ -109,7 +147,7 @@ export const AboutArchitectureTab: React.FC = () => {
                 <h3 className="mt-2 text-sm font-semibold text-white">
                   {stage.title}
                 </h3>
-                <p className="text-[11px] font-medium text-[#12A06F]">
+                <p className="text-[11px] font-medium text-[#3BB78F]">
                   {stage.layer}
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-[#B5B5B5]">
@@ -121,74 +159,36 @@ export const AboutArchitectureTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Team & Academic Attribution + Integration Readiness */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6">
-          <div className="flex items-center gap-2.5 border-b border-[#1F1F1F] pb-4">
-            <GraduationCap className="h-5 w-5 text-[#12A06F]" />
-            <h2 className="text-base font-semibold text-white">
-              Academic Project &amp; Guidance
-            </h2>
-          </div>
-
-          <dl className="mt-4 divide-y divide-[#1A1A1A] text-sm">
-            <div className="py-3">
-              <dt className="text-xs text-[#B5B5B5]">Project Title</dt>
-              <dd className="mt-1 font-semibold text-white">
-                TopoGuard-SDN: Topology-Aware Graph Neural Network Security Dashboard for SDN DDoS Detection &amp; Closed-Loop Mitigation
-              </dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-xs text-[#B5B5B5]">Institution</dt>
-              <dd className="mt-1 font-semibold text-white">
-                Kathir College of Engineering
-              </dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-xs text-[#B5B5B5]">Department</dt>
-              <dd className="mt-1 font-medium text-white">
-                Computer and Communication Engineering
-              </dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-xs text-[#B5B5B5]">Project Guide</dt>
-              <dd className="mt-1 font-semibold text-[#12A06F]">
-                Mrs. Aarthi P
-              </dd>
-            </div>
-          </dl>
+      {/* Backend Integration Readiness */}
+      <div className="rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6">
+        <div className="flex items-center gap-2.5 border-b border-[#1F1F1F] pb-4">
+          <Server className="h-5 w-5 text-[#3BB78F]" />
+          <h2 className="text-base font-semibold text-white">
+            Connecting Real Ryu REST API &amp; PyTorch Geometric
+          </h2>
         </div>
 
-        <div className="lg:col-span-6 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] p-6">
-          <div className="flex items-center gap-2.5 border-b border-[#1F1F1F] pb-4">
-            <Server className="h-5 w-5 text-[#12A06F]" />
-            <h2 className="text-base font-semibold text-white">
-              Connecting Real Ryu REST API &amp; PyTorch Geometric
-            </h2>
-          </div>
+        <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#B5B5B5]">
+          <p>
+            This interface currently runs in <span className="font-semibold text-white">Simulation Mode</span> using the isolated data-service module at{' '}
+            <code className="text-[#3BB78F]">src/services/mockSdnService.ts</code>. No real network switches or production traffic are altered.
+          </p>
 
-          <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#B5B5B5]">
-            <p>
-              This interface currently runs in <span className="font-semibold text-white">Simulation Mode</span> using the isolated data-service module at{' '}
-              <code className="text-[#12A06F]">src/services/mockSdnService.ts</code>. No real network switches or production traffic are altered.
-            </p>
-
-            <div className="rounded-xl border border-[#1E1E1E] bg-[#070707] p-3.5 font-mono text-[11px] text-white space-y-1.5">
-              <div className="flex items-center gap-2 text-[#12A06F]">
-                <Cpu className="h-3.5 w-3.5" />
-                <span>Backend Replacement Endpoints</span>
-              </div>
-              <p>1. Ryu Flow Telemetry: GET /stats/flow/&lt;dpid&gt;</p>
-              <p>2. Ryu Topology Discovery: GET /v1.0/topology/switches &amp; /links</p>
-              <p>3. PyG GNN Inference: POST /api/v1/gnn/infer</p>
-              <p>4. Ryu Mitigation Rule: POST /stats/flowentry/add &amp; /delete</p>
+          <div className="rounded-xl border border-[#1E1E1E] bg-[#070707] p-3.5 font-mono text-[11px] text-white space-y-1.5">
+            <div className="flex items-center gap-2 text-[#3BB78F]">
+              <Cpu className="h-3.5 w-3.5" />
+              <span>Backend Replacement Endpoints</span>
             </div>
-
-            <p>
-              See the detailed developer README comment block at the top of{' '}
-              <code className="text-white">src/services/mockSdnService.ts</code> for payload schemas and WebSocket streaming notes.
-            </p>
+            <p>1. Ryu Flow Telemetry: GET /stats/flow/&lt;dpid&gt;</p>
+            <p>2. Ryu Topology Discovery: GET /v1.0/topology/switches &amp; /links</p>
+            <p>3. PyG GNN Inference: POST /api/v1/gnn/infer</p>
+            <p>4. Ryu Mitigation Rule: POST /stats/flowentry/add &amp; /delete</p>
           </div>
+
+          <p>
+            See the detailed developer README comment block at the top of{' '}
+            <code className="text-white">src/services/mockSdnService.ts</code> for payload schemas and WebSocket streaming notes.
+          </p>
         </div>
       </div>
     </div>

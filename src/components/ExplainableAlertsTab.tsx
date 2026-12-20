@@ -26,13 +26,13 @@ interface ExplainableAlertsTabProps {
 const severityStyle = (severity: AlertSeverity): string => {
   switch (severity) {
     case 'Critical':
-      return 'border-[#E0203F] bg-[#B01030]/30 text-[#E0203F]';
+      return 'border-[#D93852] bg-[#8F162B]/30 text-[#D93852]';
     case 'High':
-      return 'border-[#B01030] bg-[#1C070C] text-[#E0203F]';
+      return 'border-[#8F162B] bg-[#200B10] text-[#D93852]';
     case 'Medium':
       return 'border-[#555555] bg-[#181818] text-white';
     case 'Low':
-      return 'border-[#0B6E4F] bg-[#0B6E4F]/15 text-[#12A06F]';
+      return 'border-[#145943] bg-[#145943]/15 text-[#3BB78F]';
   }
 };
 
@@ -86,7 +86,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search IP, attack type..."
-                className="h-9 w-52 rounded-xl border border-[#242424] bg-[#111111] pl-8 pr-3 text-xs text-white placeholder-[#777777] focus:border-[#12A06F] focus:outline-none"
+                className="h-9 w-52 rounded-xl border border-[#242424] bg-[#111111] pl-8 pr-3 text-xs text-white placeholder-[#777777] focus:border-[#3BB78F] focus:outline-none"
               />
             </div>
 
@@ -99,8 +99,8 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     severityFilter === sev
                       ? sev === 'Critical' || sev === 'High'
-                        ? 'bg-[#B01030] text-white'
-                        : 'bg-[#0B6E4F] text-white'
+                        ? 'bg-[#8F162B] text-white'
+                        : 'bg-[#145943] text-white'
                       : 'text-[#B5B5B5] hover:text-white'
                   }`}
                 >
@@ -113,7 +113,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'newest' | 'risk')}
               aria-label="Sort alerts"
-              className="h-9 rounded-xl border border-[#242424] bg-[#111111] px-3 text-xs text-white focus:border-[#12A06F] focus:outline-none"
+              className="h-9 rounded-xl border border-[#242424] bg-[#111111] px-3 text-xs text-white focus:border-[#3BB78F] focus:outline-none"
             >
               <option value="newest">Sort: Most Recent</option>
               <option value="risk">Sort: Highest Risk</option>
@@ -125,7 +125,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
       {/* Alerts List */}
       {filteredAlerts.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] py-16 px-6 text-center">
-          <ShieldCheck className="h-10 w-10 text-[#12A06F]" />
+          <ShieldCheck className="h-10 w-10 text-[#3BB78F]" />
           <h3 className="mt-4 text-base font-semibold text-white">
             {snapshot.alerts.length === 0
               ? 'No Security Alerts Generated Yet'
@@ -141,7 +141,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
               <button
                 type="button"
                 onClick={() => onLaunchAttack('ddos')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E0203F] bg-[#B01030] px-4 py-2 text-xs font-semibold text-white hover:bg-[#E0203F] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#D93852] bg-[#8F162B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#D93852] whitespace-nowrap shrink-0"
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
                 Launch DDoS Simulation
@@ -149,7 +149,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
               <button
                 type="button"
                 onClick={() => onLaunchAttack('low_and_slow')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2A2A] bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:border-[#E0203F] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2A2A] bg-[#111111] px-4 py-2 text-xs font-semibold text-white hover:border-[#D93852] whitespace-nowrap shrink-0"
               >
                 Launch Low-and-Slow Attack
               </button>
@@ -197,7 +197,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                       </div>
                       <div className="rounded-xl border border-[#1A1A1A] bg-[#070707] p-3">
                         <p className="text-[#B5B5B5]">Rate Multiplier</p>
-                        <p className="mt-1 font-mono tabular-nums font-semibold text-[#E0203F]">
+                        <p className="mt-1 font-mono tabular-nums font-semibold text-[#D93852]">
                           {alert.rateMultiplier}x normal
                         </p>
                       </div>
@@ -223,7 +223,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('mitigation')}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#12A06F] hover:underline whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3BB78F] hover:underline whitespace-nowrap shrink-0"
                     >
                       Open in Mitigation Center
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -237,7 +237,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                     <h3 className="text-xs font-semibold text-white">
                       GNN Feature-Importance Attribution (%)
                     </h3>
-                    <span className="font-mono text-xs tabular-nums text-[#E0203F]">
+                    <span className="font-mono text-xs tabular-nums text-[#D93852]">
                       Risk {alert.riskScore}/100
                     </span>
                   </div>
@@ -282,7 +282,7 @@ export const ExplainableAlertsTab: React.FC<ExplainableAlertsTabProps> = ({
                           {alert.featureImportances.map((entry, idx) => (
                             <Cell
                               key={idx}
-                              fill={entry.importance >= 70 ? '#E0203F' : '#12A06F'}
+                              fill={entry.importance >= 70 ? '#D93852' : '#3BB78F'}
                             />
                           ))}
                         </Bar>

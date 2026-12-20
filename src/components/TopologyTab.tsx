@@ -62,18 +62,18 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
               const isActive = snapshot.attackMode === btn.mode;
               const baseClasses = btn.danger
                 ? isActive
-                  ? 'border-[#E0203F] bg-[#B01030] text-white glow-red'
-                  : 'border-[#3A141C] bg-[#14070A] text-white hover:border-[#E0203F] hover:bg-[#B01030]/40'
+                  ? 'border-[#D93852] bg-[#8F162B] text-white glow-red'
+                  : 'border-[#441721] bg-[#180A0D] text-white hover:border-[#D93852] hover:bg-[#8F162B]/40'
                 : isActive
-                ? 'border-[#12A06F] bg-[#0B6E4F] text-white glow-green'
-                : 'border-[#1E3B31] bg-[#071812] text-white hover:border-[#12A06F]';
+                ? 'border-[#3BB78F] bg-[#145943] text-white glow-green'
+                : 'border-[#21463A] bg-[#0A1C16] text-white hover:border-[#3BB78F]';
 
               return (
                 <button
                   key={btn.mode}
                   type="button"
                   onClick={() => onLaunchAttack(btn.mode)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F] ${baseClasses}`}
+                  className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F] ${baseClasses}`}
                 >
                   {btn.danger ? (
                     <ShieldAlert className="h-3.5 w-3.5" />
@@ -88,7 +88,7 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2A2A] bg-[#111111] px-3.5 py-2 text-xs font-semibold text-[#B5B5B5] transition-colors hover:border-white/40 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#2A2A2A] bg-[#111111] px-3.5 py-2 text-xs font-semibold text-[#B5B5B5] transition-colors hover:border-white/40 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -129,8 +129,8 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
               <span
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 ${
                   selectedNode.data.status === 'normal'
-                    ? 'border-[#0B6E4F] bg-[#0B6E4F]/15 text-[#12A06F]'
-                    : 'border-[#B01030] bg-[#B01030]/20 text-[#E0203F]'
+                    ? 'border-[#145943] bg-[#145943]/15 text-[#3BB78F]'
+                    : 'border-[#8F162B] bg-[#8F162B]/20 text-[#D93852]'
                 }`}
               >
                 {selectedNode.data.status === 'normal' ? (
@@ -157,7 +157,7 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                     <dt className="text-[#B5B5B5]">MAC Address</dt>
                     <dd
                       className={`font-mono tabular-nums ${
-                        selectedNode.data.spoofingDetected ? 'text-[#E0203F]' : 'text-white'
+                        selectedNode.data.spoofingDetected ? 'text-[#D93852]' : 'text-white'
                       }`}
                     >
                       {selectedNode.data.mac}
@@ -197,7 +197,7 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                       style={{
                         width: `${selectedNode.data.trustScore}%`,
                         backgroundColor:
-                          selectedNode.data.trustScore < 55 ? '#E0203F' : '#12A06F',
+                          selectedNode.data.trustScore < 55 ? '#D93852' : '#3BB78F',
                       }}
                     />
                   </div>
@@ -210,8 +210,8 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                     <span
                       className={`font-mono tabular-nums font-semibold ${
                         selectedNode.data.riskContribution >= 50
-                          ? 'text-[#E0203F]'
-                          : 'text-[#12A06F]'
+                          ? 'text-[#D93852]'
+                          : 'text-[#3BB78F]'
                       }`}
                     >
                       {selectedNode.data.riskContribution}%
@@ -224,16 +224,16 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                         width: `${selectedNode.data.riskContribution}%`,
                         backgroundColor:
                           selectedNode.data.riskContribution >= 50
-                            ? '#E0203F'
-                            : '#0B6E4F',
+                            ? '#D93852'
+                            : '#145943',
                       }}
                     />
                   </div>
                 </div>
 
                 {selectedNode.data.spoofingDetected && selectedNode.data.spoofingReason && (
-                  <div className="rounded-xl border border-[#B01030] bg-[#1A050A] p-3 text-xs leading-relaxed text-white">
-                    <span className="font-semibold text-[#E0203F]">Spoofing Alert: </span>
+                  <div className="rounded-xl border border-[#8F162B] bg-[#1E090E] p-3 text-xs leading-relaxed text-white">
+                    <span className="font-semibold text-[#D93852]">Spoofing Alert: </span>
                     {selectedNode.data.spoofingReason}
                   </div>
                 )}
@@ -271,8 +271,8 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                   <dd
                     className={`font-mono tabular-nums font-semibold ${
                       selectedNode.data.riskContribution >= 40
-                        ? 'text-[#E0203F]'
-                        : 'text-[#12A06F]'
+                        ? 'text-[#D93852]'
+                        : 'text-[#3BB78F]'
                     }`}
                   >
                     {selectedNode.data.riskContribution}%
@@ -313,7 +313,7 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('mitigation')}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#E0203F] hover:underline whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#D93852] hover:underline whitespace-nowrap shrink-0"
                 >
                   Mitigate
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -330,10 +330,10 @@ export const TopologyTab: React.FC<TopologyTabProps> = ({
                 {snapshot.attackPaths.map((path, idx) => (
                   <li
                     key={idx}
-                    className="flex items-center justify-between rounded-xl border border-[#341219] bg-[#130608] px-3 py-2 font-mono text-xs text-white"
+                    className="flex items-center justify-between rounded-xl border border-[#3E151F] bg-[#17090C] px-3 py-2 font-mono text-xs text-white"
                   >
                     <span>{path.join(' → ')}</span>
-                    <span className="text-[#E0203F] font-semibold">HIGH RISK</span>
+                    <span className="text-[#D93852] font-semibold">HIGH RISK</span>
                   </li>
                 ))}
               </ul>

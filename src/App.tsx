@@ -22,6 +22,7 @@ import {
   X,
   Home,
   LogOut,
+  BookOpen,
 } from 'lucide-react';
 import {
   AttackMode,
@@ -51,6 +52,7 @@ import { ReportsTab } from './components/ReportsTab';
 import { AboutArchitectureTab } from './components/AboutArchitectureTab';
 import { ToastContainer } from './components/ToastContainer';
 import { HomeLandingPage } from './components/HomeLandingPage';
+import { OperatorGuideDrawer } from './components/OperatorGuideDrawer';
 import { AuthSession, authService } from './services/authService';
 
 interface NavItem {
@@ -81,6 +83,7 @@ export default function App() {
   const [isPaused, setIsPaused] = useState(false);
   const [currentTime, setCurrentTime] = useState<string>(() => formatTimeLabel());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastNotification[]>([]);
   const [isBooting, setIsBooting] = useState(true);
   const [simError, setSimError] = useState<string | null>(null);
@@ -327,7 +330,7 @@ export default function App() {
             onClick={() => setActiveTab('overview')}
             className="flex items-center gap-2.5 text-left focus-visible:outline-none"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#12A06F] bg-[#0B6E4F]/20 text-[#12A06F]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#3BB78F] bg-[#145943]/20 text-[#3BB78F]">
               <ShieldCheck className="h-4 w-4" />
             </span>
             <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
@@ -352,23 +355,23 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F] ${
+                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F] ${
                   isActive
-                    ? 'border border-[#0B6E4F] bg-[#0B6E4F]/15 text-white glow-green'
+                    ? 'border border-[#145943] bg-[#145943]/15 text-white glow-green'
                     : 'border border-transparent text-[#B5B5B5] hover:bg-[#111111] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-[#12A06F]' : 'text-[#777777]'
+                      isActive ? 'text-[#3BB78F]' : 'text-[#777777]'
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
                 </span>
 
                 {badgeCount > 0 && (
-                  <span className="font-mono text-xs font-bold tabular-nums text-[#E0203F]">
+                  <span className="font-mono text-xs font-bold tabular-nums text-[#D93852]">
                     {badgeCount}
                   </span>
                 )}
@@ -383,7 +386,7 @@ export default function App() {
               <p className="font-semibold text-white truncate">
                 {session.user.username}
               </p>
-              <p className="text-[11px] text-[#12A06F] truncate">
+              <p className="text-[11px] text-[#3BB78F] truncate">
                 JWT Verified · Simulation Mode
               </p>
             </div>
@@ -393,15 +396,15 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('home')}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#242424] bg-[#111111] px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#12A06F] whitespace-nowrap"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#242424] bg-[#111111] px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#3BB78F] whitespace-nowrap"
             >
-              <Home className="h-3.5 w-3.5 text-[#12A06F]" />
+              <Home className="h-3.5 w-3.5 text-[#3BB78F]" />
               Home
             </button>
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#3B151D] bg-[#140609] px-2.5 py-2 text-xs font-semibold text-[#E0203F] transition-colors hover:border-[#E0203F] whitespace-nowrap"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#451822] bg-[#180A0D] px-2.5 py-2 text-xs font-semibold text-[#D93852] transition-colors hover:border-[#D93852] whitespace-nowrap"
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign Out
@@ -453,13 +456,13 @@ export default function App() {
                       }}
                       className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive
-                          ? 'border border-[#0B6E4F] bg-[#0B6E4F]/15 text-white'
+                          ? 'border border-[#145943] bg-[#145943]/15 text-white'
                           : 'text-[#B5B5B5] hover:bg-[#111111] hover:text-white'
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 ${
-                          isActive ? 'text-[#12A06F]' : 'text-[#777777]'
+                          isActive ? 'text-[#3BB78F]' : 'text-[#777777]'
                         }`}
                       />
                       <span>{item.label}</span>
@@ -476,13 +479,13 @@ export default function App() {
                   }}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#242424] bg-[#111111] px-3 py-2 text-xs font-semibold text-white"
                 >
-                  <Home className="h-3.5 w-3.5 text-[#12A06F]" />
+                  <Home className="h-3.5 w-3.5 text-[#3BB78F]" />
                   Home
                 </button>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#3B151D] bg-[#140609] px-3 py-2 text-xs font-semibold text-[#E0203F]"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#451822] bg-[#180A0D] px-3 py-2 text-xs font-semibold text-[#D93852]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign Out
@@ -529,8 +532,8 @@ export default function App() {
             <div
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${
                 isUnderAttack
-                  ? 'border-[#E0203F] bg-[#B01030]/25 text-[#E0203F] glow-red'
-                  : 'border-[#0B6E4F] bg-[#0B6E4F]/20 text-[#12A06F]'
+                  ? 'border-[#D93852] bg-[#8F162B]/25 text-[#D93852] glow-red'
+                  : 'border-[#145943] bg-[#145943]/20 text-[#3BB78F]'
               }`}
             >
               {isUnderAttack ? (
@@ -541,20 +544,31 @@ export default function App() {
               <span>{isUnderAttack ? 'Under Attack' : 'Secure'}</span>
             </div>
 
+            {/* Context-Aware Quick Guide Button */}
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#242424] bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#3BB78F] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F]"
+              aria-label="Open operator quick guide"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#3BB78F]" />
+              <span className="hidden sm:inline">Guide</span>
+            </button>
+
             {/* Pause / Resume Live Updates */}
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F] ${
                 isPaused
-                  ? 'border-[#E0203F] bg-[#140609] text-white'
-                  : 'border-[#242424] bg-[#111111] text-white hover:border-[#12A06F]'
+                  ? 'border-[#D93852] bg-[#180A0D] text-white'
+                  : 'border-[#242424] bg-[#111111] text-white hover:border-[#3BB78F]'
               }`}
               aria-label={isPaused ? 'Resume live updates' : 'Pause live updates'}
             >
               {isPaused ? (
                 <>
-                  <Play className="h-3.5 w-3.5 text-[#12A06F]" />
+                  <Play className="h-3.5 w-3.5 text-[#3BB78F]" />
                   <span className="hidden sm:inline">Resume</span>
                 </>
               ) : (
@@ -570,12 +584,12 @@ export default function App() {
         {/* Main Viewport */}
         <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
           {simError && (
-            <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-[#E0203F] bg-[#140609] p-4 text-xs text-white">
+            <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-[#D93852] bg-[#180A0D] p-4 text-xs text-white">
               <span>{simError}</span>
               <button
                 type="button"
                 onClick={handleReset}
-                className="rounded-lg border border-[#E0203F] bg-[#B01030] px-3 py-1.5 font-semibold text-white whitespace-nowrap shrink-0"
+                className="rounded-lg border border-[#D93852] bg-[#8F162B] px-3 py-1.5 font-semibold text-white whitespace-nowrap shrink-0"
               >
                 Recover Simulator
               </button>
@@ -665,6 +679,15 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Context-Aware Operator Quick Guide Drawer */}
+      <OperatorGuideDrawer
+        isOpen={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        activeTab={activeTab}
+        snapshot={snapshot}
+        onNavigate={setActiveTab}
+      />
 
       {/* Audio-Free Subtle SOC Toasts */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />

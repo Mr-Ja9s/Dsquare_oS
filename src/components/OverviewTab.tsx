@@ -46,7 +46,7 @@ const RiskGauge: React.FC<{ score: number; state: SystemLifecycleState }> = ({
   const circumference = Math.PI * radius;
   const dashOffset = circumference * (1 - clamped / 100);
   const isDanger = clamped >= 50;
-  const strokeColor = isDanger ? '#E0203F' : '#12A06F';
+  const strokeColor = isDanger ? '#D93852' : '#3BB78F';
 
   return (
     <div className="flex flex-col items-center justify-center pt-2">
@@ -98,8 +98,8 @@ const RiskGauge: React.FC<{ score: number; state: SystemLifecycleState }> = ({
         <span
           className={`font-semibold ${
             state === 'Normal' || state === 'Verified'
-              ? 'text-[#12A06F]'
-              : 'text-[#E0203F]'
+              ? 'text-[#3BB78F]'
+              : 'text-[#D93852]'
           }`}
         >
           {state}
@@ -183,8 +183,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                         isCurrent
                           ? isDangerStep
-                            ? 'border-[#E0203F] bg-[#B01030]/25 text-white glow-red'
-                            : 'border-[#12A06F] bg-[#0B6E4F]/25 text-white glow-green'
+                            ? 'border-[#D93852] bg-[#8F162B]/25 text-white glow-red'
+                            : 'border-[#3BB78F] bg-[#145943]/25 text-white glow-green'
                           : isPast
                           ? 'border-[#2B2B2B] bg-[#111111] text-white'
                           : 'border-[#1A1A1A] bg-[#070707] text-[#7A7A7A]'
@@ -208,10 +208,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => onLaunchAttack('ddos')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0203F] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93852] ${
                 snapshot.attackMode === 'ddos'
-                  ? 'border-[#E0203F] bg-[#B01030] text-white'
-                  : 'border-[#3B151D] bg-[#140609] text-white hover:border-[#E0203F]'
+                  ? 'border-[#D93852] bg-[#8F162B] text-white'
+                  : 'border-[#451822] bg-[#180A0D] text-white hover:border-[#D93852]'
               }`}
             >
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -220,10 +220,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => onLaunchAttack('low_and_slow')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0203F] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93852] ${
                 snapshot.attackMode === 'low_and_slow'
-                  ? 'border-[#E0203F] bg-[#B01030] text-white'
-                  : 'border-[#3B151D] bg-[#140609] text-white hover:border-[#E0203F]'
+                  ? 'border-[#D93852] bg-[#8F162B] text-white'
+                  : 'border-[#451822] bg-[#180A0D] text-white hover:border-[#D93852]'
               }`}
             >
               <Radio className="h-3.5 w-3.5" />
@@ -232,10 +232,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => onLaunchAttack('spoofing')}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E0203F] ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93852] ${
                 snapshot.attackMode === 'spoofing'
-                  ? 'border-[#E0203F] bg-[#B01030] text-white'
-                  : 'border-[#3B151D] bg-[#140609] text-white hover:border-[#E0203F]'
+                  ? 'border-[#D93852] bg-[#8F162B] text-white'
+                  : 'border-[#451822] bg-[#180A0D] text-white hover:border-[#D93852]'
               }`}
             >
               <ShieldAlert className="h-3.5 w-3.5" />
@@ -244,7 +244,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#111111] px-3 py-2 text-xs font-semibold text-[#B5B5B5] transition-colors hover:border-white/40 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#12A06F]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#262626] bg-[#111111] px-3 py-2 text-xs font-semibold text-[#B5B5B5] transition-colors hover:border-white/40 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3BB78F]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -260,14 +260,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             key={kpi.label}
             className={`rounded-2xl border p-4 transition-colors ${
               kpi.danger
-                ? 'border-[#B01030]/70 bg-[#0F0709] glow-red'
+                ? 'border-[#8F162B]/70 bg-[#0F0709] glow-red'
                 : 'border-[#1F1F1F] bg-[#0A0A0A]'
             }`}
           >
             <p className="text-xs font-medium text-[#B5B5B5]">{kpi.label}</p>
             <p
               className={`mt-2 font-mono text-2xl font-bold tabular-nums ${
-                kpi.danger ? 'text-[#E0203F]' : 'text-white'
+                kpi.danger ? 'text-[#D93852]' : 'text-white'
               }`}
             >
               {kpi.value}
@@ -291,11 +291,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
             <div className="flex items-center gap-4 text-xs text-[#B5B5B5]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2 w-4 rounded-sm bg-[#12A06F]" />
+                <span className="inline-block h-2 w-4 rounded-sm bg-[#3BB78F]" />
                 Packets / sec
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="inline-block h-2 w-4 rounded-sm bg-[#E0203F]" />
+                <span className="inline-block h-2 w-4 rounded-sm bg-[#D93852]" />
                 KB / sec
               </span>
             </div>
@@ -312,12 +312,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               >
                 <defs>
                   <linearGradient id="ppsFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#12A06F" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#12A06F" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#3BB78F" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#3BB78F" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="bpsFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#E0203F" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#E0203F" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#D93852" stopOpacity={0.28} />
+                    <stop offset="95%" stopColor="#D93852" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#181818" />
@@ -357,7 +357,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   type="monotone"
                   dataKey="packetsPerSec"
                   name="Packets / sec"
-                  stroke="#12A06F"
+                  stroke="#3BB78F"
                   strokeWidth={2}
                   fill="url(#ppsFill)"
                   isAnimationActive={false}
@@ -367,7 +367,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   type="monotone"
                   dataKey="kbPerSec"
                   name="Throughput (KB/s)"
-                  stroke="#E0203F"
+                  stroke="#D93852"
                   strokeWidth={2}
                   fill="url(#bpsFill)"
                   isAnimationActive={false}
@@ -397,7 +397,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('topology')}
-              className="flex-1 rounded-xl border border-[#242424] bg-[#111111] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#12A06F] whitespace-nowrap shrink-0"
+              className="flex-1 rounded-xl border border-[#242424] bg-[#111111] px-3 py-2 text-xs font-semibold text-white transition-colors hover:border-[#3BB78F] whitespace-nowrap shrink-0"
             >
               Inspect Topology
             </button>
@@ -406,8 +406,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               onClick={() => onNavigate('mitigation')}
               className={`flex-1 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 snapshot.mitigations.some((m) => m.status === 'Pending')
-                  ? 'border-[#E0203F] bg-[#B01030] text-white hover:bg-[#E0203F]'
-                  : 'border-[#0B6E4F] bg-[#0B6E4F]/20 text-[#12A06F] hover:bg-[#0B6E4F]/35'
+                  ? 'border-[#D93852] bg-[#8F162B] text-white hover:bg-[#D93852]'
+                  : 'border-[#145943] bg-[#145943]/20 text-[#3BB78F] hover:bg-[#145943]/35'
               }`}
             >
               Mitigation Center
@@ -430,7 +430,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('alerts')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#12A06F] hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#3BB78F] hover:underline whitespace-nowrap shrink-0"
           >
             View All Alerts
             <ArrowRight className="h-3.5 w-3.5" />
@@ -439,7 +439,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
         {snapshot.alerts.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-[#1A1A1A] bg-[#070707] py-10 text-center">
-            <ShieldCheck className="h-8 w-8 text-[#12A06F]" />
+            <ShieldCheck className="h-8 w-8 text-[#3BB78F]" />
             <p className="mt-3 text-sm font-semibold text-white">
               Network Operating Normally
             </p>
@@ -459,9 +459,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <span
                       className={`rounded-md border px-2 py-0.5 font-semibold ${
                         alert.severity === 'Critical'
-                          ? 'border-[#E0203F] bg-[#B01030]/25 text-[#E0203F]'
+                          ? 'border-[#D93852] bg-[#8F162B]/25 text-[#D93852]'
                           : alert.severity === 'High'
-                          ? 'border-[#B01030] bg-[#1D070C] text-[#E0203F]'
+                          ? 'border-[#8F162B] bg-[#200B10] text-[#D93852]'
                           : 'border-[#333333] bg-[#161616] text-white'
                       }`}
                     >
@@ -484,7 +484,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('alerts')}
-                    className="rounded-xl border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#12A06F] whitespace-nowrap shrink-0"
+                    className="rounded-xl border border-[#262626] bg-[#111111] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#3BB78F] whitespace-nowrap shrink-0"
                   >
                     Explain
                   </button>
@@ -492,7 +492,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                     <button
                       type="button"
                       onClick={() => onNavigate('mitigation')}
-                      className="rounded-xl border border-[#E0203F] bg-[#B01030] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#E0203F] whitespace-nowrap shrink-0"
+                      className="rounded-xl border border-[#D93852] bg-[#8F162B] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#D93852] whitespace-nowrap shrink-0"
                     >
                       Mitigate
                     </button>
