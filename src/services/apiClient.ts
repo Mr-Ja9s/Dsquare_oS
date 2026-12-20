@@ -6,9 +6,15 @@
  * the local Mininet + Ryu + PyG + FastAPI stack.
  */
 
-const API_BASE =
-  (import.meta.env.VITE_TOPOGUARD_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'http://127.0.0.1:8000';
+const _ENV = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+const _IS_VERCEL =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
+
+const API_BASE = (
+  _ENV?.VITE_API_BASE_URL ||
+  _ENV?.VITE_TOPOGUARD_API_URL ||
+  (_IS_VERCEL ? 'https://dsquare-os.onrender.com' : 'http://127.0.0.1:8000')
+).replace(/\/+$/, '');
 
 export interface BackendHealth {
   status: 'ok' | 'degraded';

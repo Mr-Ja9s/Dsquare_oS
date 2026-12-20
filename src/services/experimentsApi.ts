@@ -1,8 +1,12 @@
 import { ExperimentRunDetail, ExperimentRunSummary } from '../types/sdn';
 
 const _ENV = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+const _IS_VERCEL =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
 const DEFAULT_API_BASE = (
-  _ENV?.VITE_API_BASE_URL || _ENV?.VITE_TOPOGUARD_API_URL || ''
+  _ENV?.VITE_API_BASE_URL ||
+  _ENV?.VITE_TOPOGUARD_API_URL ||
+  (_IS_VERCEL ? 'https://dsquare-os.onrender.com' : '')
 ).replace(/\/+$/, '');
 
 export function getDefaultExperimentsApiBase(): string {

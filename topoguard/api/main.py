@@ -18,18 +18,23 @@ Run:
   uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 """
 
+import base64
+import hashlib
+import hmac
 import json
 import os
 import random
 import re
+import secrets
 import time
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from api.schemas import (
     Alert,
@@ -156,16 +161,21 @@ allowed_origins = list(
 )
 extra_origins = os.environ.get("CORS_ORIGINS", "")
 for origin in extra_origins.split(","):
-    cleaned = origin.strip()
+    cleaned = origin.strip().rstrip("/")
     if cleaned and cleaned not in allowed_origins:
         allowed_origins.append(cleaned)
+
+cors_origin_regex = os.environ.get(
+    "CORS_ORIGIN_REGEX", r"^https://[a-zA-Z0-9-]+\.vercel\.app$"
+).strip() or None
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
+    allow_origin_regex=cors_origin_regex,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "Accept"],
 )
 
 
@@ -755,3 +765,230 @@ def trigger_reproducible_experiment(req: ExperimentRunRequest) -> ExperimentRunD
         validation_report=validation,
         evaluation_summary=evaluation,
     )
+
+
+# ---------- JWT Admin Authentication (parity with Express server.ts) ----------
+
+_JWT_SECRET = (
+    os.environ.get("JWT_SECRET", "").strip()
+    if len(os.environ.get("JWT_SECRET", "").strip()) >= 16
+    else secrets.token_hex(32)
+)
+_JWT_TTL_SECONDS = 60 * 60 * 4
+_AUTH_USERNAME_RE = re.compile(r"^[a-zA-Z0-9@._-]+$")
+_CLAIMED_ADMIN: Optional[Dict[str, str]] = None
+_REVOKED_JTIS: set[str] = set()
+_FAILED_LOGINS: Dict[str, Tuple[int, float]] = {}
+
+
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(text: str) -> bytes:
+    pad = "=" * ((4 - (len(text) % 4)) % 4)
+    return base64.urlsafe_b64decode(text + pad)
+
+
+def _sign_jwt(username: str) -> Tuple[str, Dict[str, Any]]:
+    now = int(time.time())
+    header = _b64url_encode(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8"))
+    payload: Dict[str, Any] = {
+        "sub": username,
+        "role": "SOC Administrator",
+        "iat": now,
+        "exp": now + _JWT_TTL_SECONDS,
+        "jti": str(uuid.uuid4()),
+    }
+    body = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+    sig = _b64url_encode(
+        hmac.new(_JWT_SECRET.encode("utf-8"), f"{header}.{body}".encode("utf-8"), hashlib.sha256).digest()
+    )
+    return f"{header}.{body}.{sig}", payload
+
+
+def _verify_jwt(token: str) -> Optional[Dict[str, Any]]:
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    header, body, sig = parts
+    expected = _b64url_encode(
+        hmac.new(_JWT_SECRET.encode("utf-8"), f"{header}.{body}".encode("utf-8"), hashlib.sha256).digest()
+    )
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        payload = json.loads(_b64url_decode(body).decode("utf-8"))
+        if not payload.get("sub") or int(payload.get("exp", 0)) <= int(time.time()):
+            return None
+        if payload.get("jti") in _REVOKED_JTIS:
+            return None
+        return payload
+    except Exception:
+        return None
+
+
+def _hash_scrypt(password: str, salt: str) -> str:
+    return hashlib.scrypt(password.encode("utf-8"), salt=salt.encode("utf-8"), n=16384, r=8, p=1, dklen=64).hex()
+
+
+def _has_env_admin() -> bool:
+    return bool(os.environ.get("ADMIN_PASSWORD", "").strip())
+
+
+def _env_admin_username() -> str:
+    return os.environ.get("ADMIN_USERNAME", "admin").strip() or "admin"
+
+
+def _extract_bearer(req: Request) -> Optional[str]:
+    auth = req.headers.get("authorization", "")
+    if not auth.startswith("Bearer "):
+        return None
+    tok = auth[7:].strip()
+    return tok or None
+
+
+def _check_rate_limit(client_key: str) -> bool:
+    now = time.time()
+    entry = _FAILED_LOGINS.get(client_key)
+    if not entry or now > entry[1]:
+        return True
+    return entry[0] < 10
+
+
+def _record_failed_login(client_key: str) -> None:
+    now = time.time()
+    if len(_FAILED_LOGINS) > 500:
+        for k, v in list(_FAILED_LOGINS.items()):
+            if now > v[1]:
+                _FAILED_LOGINS.pop(k, None)
+    entry = _FAILED_LOGINS.get(client_key)
+    if not entry or now > entry[1]:
+        _FAILED_LOGINS[client_key] = (1, now + 60.0)
+    else:
+        _FAILED_LOGINS[client_key] = (entry[0] + 1, entry[1])
+
+
+@app.get("/api/auth/status")
+def auth_status() -> Dict[str, Any]:
+    env_cfg = _has_env_admin()
+    needs_setup = (not env_cfg) and (_CLAIMED_ADMIN is None)
+    hint = _env_admin_username() if env_cfg else (_CLAIMED_ADMIN["username"] if _CLAIMED_ADMIN else "admin")
+    return {"configuredViaEnv": env_cfg, "needsSetup": needs_setup, "usernameHint": hint}
+
+
+@app.post("/api/auth/setup")
+async def auth_setup(req: Request) -> JSONResponse:
+    global _CLAIMED_ADMIN
+    if _has_env_admin() or _CLAIMED_ADMIN is not None:
+        return JSONResponse(
+            status_code=409,
+            content={"error": "Admin credentials are already configured. Sign in with your existing password."},
+        )
+    body = await req.json()
+    raw_user = str(body.get("username", "")).strip()
+    raw_pass = str(body.get("password", ""))
+    if len(raw_user) < 3 or len(raw_user) > 32 or not _AUTH_USERNAME_RE.fullmatch(raw_user):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "Username must be 3-32 characters using letters, numbers, @, dots, underscores, or hyphens."},
+        )
+    if len(raw_pass) < 6 or len(raw_pass) > 128:
+        return JSONResponse(status_code=400, content={"error": "Password must be at least 6 characters long."})
+
+    salt = secrets.token_hex(16)
+    _CLAIMED_ADMIN = {"username": raw_user, "salt": salt, "hashHex": _hash_scrypt(raw_pass, salt)}
+    token, payload = _sign_jwt(raw_user)
+    return JSONResponse(
+        status_code=201,
+        content={
+            "token": token,
+            "tokenType": "Bearer",
+            "expiresIn": _JWT_TTL_SECONDS,
+            "user": {"username": payload["sub"], "role": payload["role"], "exp": payload["exp"]},
+        },
+    )
+
+
+@app.post("/api/auth/login")
+async def auth_login(req: Request) -> JSONResponse:
+    client_key = req.client.host if req.client else "unknown"
+    if not _check_rate_limit(client_key):
+        return JSONResponse(
+            status_code=429,
+            content={"error": "Too many failed sign-in attempts. Wait one minute and retry."},
+        )
+    body = await req.json()
+    raw_user = str(body.get("username", "")).strip()
+    raw_pass = str(body.get("password", ""))
+    if not raw_user or not raw_pass:
+        return JSONResponse(status_code=400, content={"error": "Username and password are required."})
+
+    env_cfg = _has_env_admin()
+    if not env_cfg and _CLAIMED_ADMIN is None:
+        return JSONResponse(
+            status_code=412,
+            content={"error": "First-run admin setup is required before signing in.", "needsSetup": True},
+        )
+
+    valid = False
+    resolved_user = raw_user
+    if env_cfg:
+        env_user = _env_admin_username()
+        env_pass = os.environ.get("ADMIN_PASSWORD", "").strip()
+        valid = hmac.compare_digest(raw_user, env_user) and hmac.compare_digest(raw_pass, env_pass)
+        resolved_user = env_user
+    elif _CLAIMED_ADMIN is not None:
+        derived = _hash_scrypt(raw_pass, _CLAIMED_ADMIN["salt"])
+        valid = hmac.compare_digest(raw_user, _CLAIMED_ADMIN["username"]) and hmac.compare_digest(
+            derived, _CLAIMED_ADMIN["hashHex"]
+        )
+        resolved_user = _CLAIMED_ADMIN["username"]
+
+    if not valid:
+        _record_failed_login(client_key)
+        return JSONResponse(status_code=401, content={"error": "Invalid username or password."})
+
+    _FAILED_LOGINS.pop(client_key, None)
+    token, payload = _sign_jwt(resolved_user)
+    return JSONResponse(
+        status_code=200,
+        content={
+            "token": token,
+            "tokenType": "Bearer",
+            "expiresIn": _JWT_TTL_SECONDS,
+            "user": {"username": payload["sub"], "role": payload["role"], "exp": payload["exp"]},
+        },
+    )
+
+
+@app.get("/api/auth/me")
+def auth_me(req: Request) -> JSONResponse:
+    token = _extract_bearer(req)
+    if not token:
+        return JSONResponse(status_code=401, content={"error": "Missing Authorization Bearer token."})
+    payload = _verify_jwt(token)
+    if not payload:
+        return JSONResponse(status_code=401, content={"error": "Invalid or expired JWT session."})
+    return JSONResponse(
+        status_code=200,
+        content={
+            "authenticated": True,
+            "user": {
+                "username": payload["sub"],
+                "role": payload["role"],
+                "exp": payload["exp"],
+                "jti": payload["jti"],
+            },
+        },
+    )
+
+
+@app.post("/api/auth/logout")
+def auth_logout(req: Request) -> Dict[str, bool]:
+    token = _extract_bearer(req)
+    if token:
+        payload = _verify_jwt(token)
+        if payload and payload.get("jti"):
+            _REVOKED_JTIS.add(str(payload["jti"]))
+    return {"ok": True}
