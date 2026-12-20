@@ -23,7 +23,7 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from mininet.cli import CLI
 from mininet.link import TCLink
@@ -104,9 +104,16 @@ class TopoGuardAltTopo(Topo):
             self.addLink(host, sw, port1=0, port2=sw_port, cls=TCLink, bw=50, delay="1ms")
 
 
-def export_topology_metadata(net: Mininet, topo_name: str, controller_ip: str, controller_port: int) -> None:
+def export_topology_metadata(
+    net: Mininet,
+    topo_name: str,
+    controller_ip: str,
+    controller_port: int,
+    output_path: Optional[Path] = None,
+) -> Path:
     """Persist expected IP-MAC-switch-port bindings for trust scoring and API metadata."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    target_path = output_path if output_path is not None else META_OUTPUT_PATH
+    target_path.parent.mkdir(parents=True, exist_ok=True)
     switches_meta: List[Dict] = []
     hosts_meta: List[Dict] = []
     links_meta: List[Dict] = []
@@ -168,9 +175,10 @@ def export_topology_metadata(net: Mininet, topo_name: str, controller_ip: str, c
         "links": links_meta,
     }
 
-    with open(META_OUTPUT_PATH, "w", encoding="utf-8") as f:
+    with open(target_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
-    info(f"*** Wrote topology metadata to {META_OUTPUT_PATH}\n")
+    info(f"*** Wrote topology metadata to {target_path}\n")
+    return target_path
 
 
 def start_victim_services(net: Mininet) -> None:
@@ -195,16 +203,83 @@ def stop_host_services(net: Mininet) -> None:
             host.cmd("pkill -f 'iperf3 -s' 2>/dev/null || true")
 
 
+def run_headless_benign_collection(
+    net: Mininet,
+    duration_sec: int,
+    traffic_hosts: List[str],
+    target_ip: str = "10.0.0.9",
+    secondary_target_ip: str = "10.0.0.1",
+) -> None:
+    """Run genuine benign traffic_normal.py inside selected Mininet hosts for a fixed duration."""
+    traffic_script = PROJECT_ROOT / "mininet" / "traffic_normal.py"
+    info(f"*** Running headless benign connectivity warmup (pingAll) before {duration_sec}s collection\n")
+    net.pingAll(timeout="1")
+
+    procs = []
+    for hname in traffic_hosts:
+        host = net.get(hname)
+        if host is None or hname in ("h9",):
+            continue
+        cmd = [
+            sys.executable,
+            str(traffic_script),
+            "--target",
+            target_ip,
+            "--secondary-target",
+            secondary_target_ip,
+            "--duration",
+            str(duration_sec),
+        ]
+        info(f"*** Starting benign traffic generator on {hname}: {' '.join(cmd)}\n")
+        procs.append((hname, host.popen(cmd)))
+
+    deadline = time.time() + duration_sec + 5
+    for hname, proc in procs:
+        remaining = max(1.0, deadline - time.time())
+        try:
+            proc.wait(timeout=remaining)
+        except Exception:
+            proc.terminate()
+            info(f"*** Terminated benign traffic generator on {hname} after timeout\n")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="TopoGuard-SDN Mininet Topology")
     parser.add_argument(
         "--topo",
-        choices=["standard", "alt"],
+        choices=["standard", "alt", "small", "medium"],
         default="standard",
-        help="Topology layout: 'standard' (3 switches, 9 hosts) or 'alt' (4 switches, 9 hosts).",
+        help="Topology layout: 'standard'/'small' (3 switches, 9 hosts) or 'alt'/'medium' (4 switches, 9 hosts).",
     )
     parser.add_argument("--controller-ip", default="127.0.0.1", help="Remote Ryu controller IP.")
     parser.add_argument("--controller-port", type=int, default=6653, help="Remote Ryu OpenFlow port.")
+    parser.add_argument(
+        "--meta-out",
+        default=None,
+        help="Optional custom output path for topology metadata JSON (defaults to data/topology_meta.json).",
+    )
+    parser.add_argument(
+        "--headless-duration",
+        type=int,
+        default=0,
+        help="If > 0, run non-interactive benign traffic collection for N seconds and exit cleanly.",
+    )
+    parser.add_argument(
+        "--traffic-hosts",
+        nargs="+",
+        default=["h2", "h3", "h4"],
+        help="Mininet hosts used for benign traffic in --headless-duration mode.",
+    )
+    parser.add_argument(
+        "--target-ip",
+        default="10.0.0.9",
+        help="Primary benign traffic destination IP inside 10.0.0.0/24.",
+    )
+    parser.add_argument(
+        "--secondary-target-ip",
+        default="10.0.0.1",
+        help="Secondary benign traffic destination IP inside 10.0.0.0/24.",
+    )
     parser.add_argument(
         "--no-services",
         action="store_true",
@@ -221,7 +296,8 @@ def main() -> None:
     args = parse_args()
     setLogLevel("info")
 
-    topo = TopoGuardStandardTopo() if args.topo == "standard" else TopoGuardAltTopo()
+    topo_canonical = "standard" if args.topo in ("standard", "small") else "alt"
+    topo = TopoGuardStandardTopo() if topo_canonical == "standard" else TopoGuardAltTopo()
     controller = RemoteController("c0", ip=args.controller_ip, port=args.controller_port)
 
     net = Mininet(
@@ -233,23 +309,35 @@ def main() -> None:
     )
 
     try:
-        info(f"*** Starting TopoGuard-SDN ({args.topo}) with remote controller {args.controller_ip}:{args.controller_port}\n")
+        info(f"*** Starting TopoGuard-SDN ({topo_canonical}) with remote controller {args.controller_ip}:{args.controller_port}\n")
         net.start()
 
         # Verify OpenFlow 1.3 protocol on all switches
         for sw in net.switches:
             sw.cmd(f"ovs-vsctl set bridge {sw.name} protocols=OpenFlow13")
 
-        export_topology_metadata(net, args.topo, args.controller_ip, args.controller_port)
+        meta_out = Path(args.meta_out) if args.meta_out else None
+        export_topology_metadata(net, topo_canonical, args.controller_ip, args.controller_port, output_path=meta_out)
+        if meta_out is not None and meta_out.resolve() != META_OUTPUT_PATH.resolve():
+            export_topology_metadata(net, topo_canonical, args.controller_ip, args.controller_port)
 
         if not args.no_services:
             start_victim_services(net)
 
-        info("*** Network ready. Quick checks inside Mininet CLI:\n")
-        info("    mininet> pingall\n")
-        info("    mininet> h2 python3 mininet/traffic_normal.py --duration 60 &\n")
-        info("    # For offline attack/robustness benchmarks, use ml/dataset_ingestion.py or ml/synthetic_features.py\n")
-        CLI(net)
+        if args.headless_duration > 0:
+            run_headless_benign_collection(
+                net=net,
+                duration_sec=args.headless_duration,
+                traffic_hosts=args.traffic_hosts,
+                target_ip=args.target_ip,
+                secondary_target_ip=args.secondary_target_ip,
+            )
+        else:
+            info("*** Network ready. Quick checks inside Mininet CLI:\n")
+            info("    mininet> pingall\n")
+            info("    mininet> h2 python3 mininet/traffic_normal.py --duration 60 &\n")
+            info("    # For offline attack/robustness benchmarks, use ml/dataset_ingestion.py or ml/synthetic_features.py\n")
+            CLI(net)
     finally:
         info("*** Stopping host services and tearing down Mininet\n")
         stop_host_services(net)

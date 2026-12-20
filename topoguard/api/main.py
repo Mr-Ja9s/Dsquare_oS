@@ -33,6 +33,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from api.schemas import (
     Alert,
+    ExperimentRunDetail,
+    ExperimentRunRequest,
+    ExperimentRunSummary,
     FeatureImportance,
     Flow,
     HealthResponse,
@@ -45,6 +48,8 @@ from api.schemas import (
     Switch,
     TopologyResponse,
 )
+from experiments.run_evaluation import run_stage_c_evaluation
+from experiments.run_experiments import load_yaml_config, run_experiment
 from ml.trust import compute_trust_report, load_observed_bindings
 from ryu_app.mitigation import MitigationSafetyError, RyuMitigationController
 
@@ -633,3 +638,120 @@ def mitigate_traffic(req: MitigateRequest) -> MitigationAction:
     STATE.mitigations.insert(0, record)
     STATE.mitigations = STATE.mitigations[:50]
     return record
+
+
+# ---------- Stage D: Reproducible Experiment & Stage C Evaluation Routes ----------
+
+_SAFE_RUN_ID_RE = re.compile(r"^[a-zA-Z0-9._-]+$")
+
+
+def _get_runs_root() -> Path:
+    runs_dir = DATA_DIR / "runs"
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    return runs_dir
+
+
+def _resolve_safe_run_dir(run_id: str) -> Path:
+    if not _SAFE_RUN_ID_RE.fullmatch(run_id):
+        raise HTTPException(status_code=400, detail="Invalid run_id format.")
+    runs_root = _get_runs_root().resolve()
+    candidate = (runs_root / run_id).resolve()
+    if candidate.parent != runs_root or not candidate.is_dir():
+        raise HTTPException(status_code=404, detail=f"Experiment run '{run_id}' not found.")
+    return candidate
+
+
+def _read_optional_json(path: Path) -> Optional[Dict[str, Any]]:
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+@app.get("/api/experiments/runs", response_model=List[ExperimentRunSummary])
+def list_experiment_runs() -> List[ExperimentRunSummary]:
+    """List recorded Stage B/C experiment runs from `data/runs/` (newest first)."""
+    runs_root = _get_runs_root()
+    summaries: List[ExperimentRunSummary] = []
+
+    for entry in sorted(runs_root.iterdir(), key=lambda p: p.name, reverse=True):
+        if not entry.is_dir():
+            continue
+        manifest = _read_optional_json(entry / "manifest.json")
+        if not manifest:
+            continue
+        eval_exists = (entry / "results" / "evaluation_summary.json").exists()
+        topo_info = manifest.get("topology", {})
+        summaries.append(
+            ExperimentRunSummary(
+                run_id=str(manifest.get("run_id", entry.name)),
+                experiment_name=str(manifest.get("experiment_name", entry.name)),
+                status=str(manifest.get("status", "unknown")),
+                validation_status=str(manifest.get("validation_status", "UNKNOWN")),
+                start_time_utc=str(manifest.get("start_time_utc", "")),
+                duration_sec=float(manifest.get("duration_sec", 0.0)),
+                seed=int(manifest.get("seed", 0)),
+                topology_id=str(topo_info.get("id", "small")) if isinstance(topo_info, dict) else "small",
+                dataset_source=str(manifest.get("dataset_source", "unknown")),
+                total_records=int(manifest.get("total_records", 0)),
+                data_provenance={
+                    k: int(v) for k, v in (manifest.get("data_provenance") or {}).items()
+                },
+                has_evaluation=eval_exists,
+            )
+        )
+    return summaries[:50]
+
+
+@app.get("/api/experiments/runs/{run_id}", response_model=ExperimentRunDetail)
+def get_experiment_run(run_id: str) -> ExperimentRunDetail:
+    """Return manifest.json, validation_report.json, and Stage C evaluation_summary.json for a run."""
+    run_dir = _resolve_safe_run_dir(run_id)
+    manifest = _read_optional_json(run_dir / "manifest.json")
+    if manifest is None:
+        raise HTTPException(status_code=404, detail=f"manifest.json missing for run '{run_id}'.")
+    validation = _read_optional_json(run_dir / "validation_report.json")
+    evaluation = _read_optional_json(run_dir / "results" / "evaluation_summary.json")
+    return ExperimentRunDetail(
+        manifest=manifest,
+        validation_report=validation,
+        evaluation_summary=evaluation,
+    )
+
+
+@app.post("/api/experiments/run", response_model=ExperimentRunDetail)
+def trigger_reproducible_experiment(req: ExperimentRunRequest) -> ExperimentRunDetail:
+    """
+    Execute a safe, offline Stage B synthetic feature-level experiment and optional
+    Stage C baseline + robustness evaluation, returning the real saved artifacts.
+    """
+    cfg_file = PROJECT_ROOT / "experiments" / "configs" / f"{req.topology_id}.yaml"
+    cfg = load_yaml_config(cfg_file)
+    cfg["experiment"]["seed"] = int(req.seed)
+    cfg["dataset"]["source"] = "synthetic"
+    cfg["dataset"]["synthetic"]["enabled"] = True
+    cfg["dataset"]["synthetic"]["num_windows"] = int(req.num_windows)
+    cfg["dataset"]["benchmark"]["enabled"] = False
+    cfg["traffic_collection"]["enabled"] = False
+
+    manifest = run_experiment(cfg, project_root=PROJECT_ROOT, output_dir_override=_get_runs_root())
+    run_dir = Path(manifest["run_directory"])
+    validation = _read_optional_json(run_dir / "validation_report.json")
+
+    evaluation: Optional[Dict[str, Any]] = None
+    if req.run_stage_c and manifest.get("total_records", 0) > 0:
+        clean_seeds = [int(s) for s in req.eval_seeds[:5]] or [int(req.seed)]
+        evaluation = run_stage_c_evaluation(
+            run_dir=run_dir,
+            seeds=clean_seeds,
+            gnn_epochs=12,
+            run_robustness=True,
+        )
+
+    return ExperimentRunDetail(
+        manifest=manifest,
+        validation_report=validation,
+        evaluation_summary=evaluation,
+    )

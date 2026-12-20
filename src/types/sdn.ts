@@ -259,3 +259,67 @@ export interface SimulationSnapshot {
   attackPaths: string[][];
   targetHostId: string | null;
 }
+
+export interface ExperimentMetricMeanStd {
+  mean: number | null;
+  std: number | null;
+  n: number;
+}
+
+export interface ExperimentModelResult {
+  model: string;
+  family: string;
+  status: string;
+  seeds_evaluated: number[];
+  aggregate: Record<string, ExperimentMetricMeanStd>;
+  robustness?: Record<
+    string,
+    {
+      f1: ExperimentMetricMeanStd;
+      accuracy: ExperimentMetricMeanStd;
+      recall: ExperimentMetricMeanStd;
+      f1_delta_vs_clean: ExperimentMetricMeanStd;
+    }
+  >;
+}
+
+export interface ExperimentEvaluationSummary {
+  stage: string;
+  evaluated_at_utc: string;
+  input_csv: string;
+  seeds: number[];
+  data_provenance: {
+    measured: number;
+    benchmark_derived: number;
+    synthetic: number;
+    simulated: number;
+    contains_synthetic: boolean;
+  };
+  ml_stack_available: {
+    sklearn_pandas_numpy: boolean;
+    torch_pyg: boolean;
+  };
+  models: ExperimentModelResult[];
+  skipped_models: Array<{ model: string; reason: string }>;
+}
+
+export interface ExperimentRunSummary {
+  run_id: string;
+  experiment_name: string;
+  status: string;
+  validation_status: string;
+  start_time_utc: string;
+  duration_sec: number;
+  seed: number;
+  topology_id: string;
+  dataset_source: string;
+  total_records: number;
+  data_provenance: Record<string, number>;
+  has_evaluation: boolean;
+}
+
+export interface ExperimentRunDetail {
+  manifest: Record<string, unknown>;
+  validation_report: Record<string, unknown> | null;
+  evaluation_summary: ExperimentEvaluationSummary | null;
+}

@@ -80,15 +80,20 @@ class TopoGuardMonitor(app_manager.RyuApp):
         self.cfg = load_config()
         mon_cfg = self.cfg.get("monitoring", {})
 
-        self.poll_interval = int(mon_cfg.get("poll_interval_sec", 3))
+        env_poll = os.environ.get("TOPOGUARD_POLL_INTERVAL")
+        self.poll_interval = int(env_poll) if (env_poll and env_poll.isdigit() and int(env_poll) > 0) else int(mon_cfg.get("poll_interval_sec", 3))
         self.idle_timeout = int(mon_cfg.get("flow_idle_timeout_sec", 30))
         self.hard_timeout = int(mon_cfg.get("flow_hard_timeout_sec", 0))
 
         self.data_dir = PROJECT_ROOT / mon_cfg.get("csv_output_dir", "data")
         self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.csv_path = PROJECT_ROOT / mon_cfg.get("raw_flows_csv", "data/flows_raw.csv")
+        env_csv = os.environ.get("TOPOGUARD_FLOWS_CSV")
+        self.csv_path = Path(env_csv) if env_csv else (PROJECT_ROOT / mon_cfg.get("raw_flows_csv", "data/flows_raw.csv"))
+        self.csv_path.parent.mkdir(parents=True, exist_ok=True)
         self.label_file = self.data_dir / "current_label.txt"
-        self.bindings_path = self.data_dir / "observed_bindings.json"
+        env_bindings = os.environ.get("TOPOGUARD_BINDINGS_JSON")
+        self.bindings_path = Path(env_bindings) if env_bindings else (self.data_dir / "observed_bindings.json")
+        self.bindings_path.parent.mkdir(parents=True, exist_ok=True)
         self.live_flows_path = self.data_dir / "live_flows.json"
 
         self.mac_to_port: Dict[int, Dict[str, int]] = {}

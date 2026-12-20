@@ -6,7 +6,7 @@ Matches the TypeScript interfaces in `src/types/sdn.ts`:
   Host, Switch, Flow, Alert, MitigationAction, plus Predict & Health models.
 """
 
-from typing import Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -167,3 +167,32 @@ class HealthResponse(BaseModel):
     model_file: Optional[str]
     active_flow_count: int
     whitelist_size: int
+
+
+class ExperimentRunRequest(BaseModel):
+    topology_id: Literal["small", "medium"] = "small"
+    seed: int = Field(default=42, ge=0, le=999999)
+    num_windows: int = Field(default=24, ge=8, le=120)
+    run_stage_c: bool = True
+    eval_seeds: List[int] = Field(default_factory=lambda: [42, 1042])
+
+
+class ExperimentRunSummary(BaseModel):
+    run_id: str
+    experiment_name: str
+    status: str
+    validation_status: str
+    start_time_utc: str
+    duration_sec: float = 0.0
+    seed: int
+    topology_id: str
+    dataset_source: str
+    total_records: int = 0
+    data_provenance: Dict[str, int] = Field(default_factory=dict)
+    has_evaluation: bool = False
+
+
+class ExperimentRunDetail(BaseModel):
+    manifest: Dict[str, Any]
+    validation_report: Optional[Dict[str, Any]] = None
+    evaluation_summary: Optional[Dict[str, Any]] = None

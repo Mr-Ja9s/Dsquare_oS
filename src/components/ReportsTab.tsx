@@ -12,6 +12,7 @@ import {
 import { Download, Printer, ShieldCheck } from 'lucide-react';
 import { SimulationSnapshot } from '../types/sdn';
 import { buildReportJsonPayload } from '../services/mockSdnService';
+import { ExperimentLedgerSection } from './ExperimentLedgerSection';
 
 interface ReportsTabProps {
   snapshot: SimulationSnapshot;
@@ -231,6 +232,9 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
           </table>
         </div>
       </div>
+
+      {/* Reproducible Stage B/C Experiment Ledger (FastAPI Backend) */}
+      <ExperimentLedgerSection onNotify={onNotify} />
     </div>
   );
 };

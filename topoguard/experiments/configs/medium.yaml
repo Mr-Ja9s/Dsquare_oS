@@ -1,0 +1,72 @@
+# TopoGuard-SDN Stage B — Medium Topology Experiment Configuration
+# Reuses existing TopoGuardAltTopo ('alt': 4 OpenFlow 1.3 switches s1-s4, 9 hosts h1-h9).
+
+experiment:
+  name: "medium_topology_stage_b"
+  description: "Medium 4-switch SDN topology (s1-s4, h1-h9) reproducible Stage B dataset, manifest, and validation run."
+  seed: 1042
+  output_dir: "data/runs"
+  stage: "stage_b"
+  tags:
+    - "medium"
+    - "alt_topo"
+    - "cross_topology"
+    - "reproducible"
+
+topology:
+  id: "medium"
+  mininet_topo: "alt"
+  controller_host: "127.0.0.1"
+  controller_openflow_port: 6653
+  controller_rest_port: 8080
+  subnet: "10.0.0.0/24"
+  victim_host: "h9"
+  victim_ip: "10.0.0.9"
+
+dataset:
+  # Supported sources: "synthetic" | "benchmark" | "live_benign" | "multi"
+  source: "synthetic"
+  benchmark:
+    enabled: false
+    # Supported formats: "auto" | "cic_ids2017" | "cic_ddos2019" | "unsw_nb15" | "insdn"
+    format: "auto"
+    input_path: ""
+    max_rows: null
+    deduplicate: false
+  synthetic:
+    enabled: true
+    num_windows: 36
+    window_sec: 3.0
+    patterns:
+      - "normal"
+      - "high_volume"
+      - "low_rate_distributed"
+      - "suspicious_identity"
+      - "unusual_traffic"
+
+traffic_collection:
+  # Set enabled: true on Ubuntu/WSL2 with sudo + Mininet + Ryu installed for genuine benign capture.
+  # If unavailable, live collection is skipped and reported honestly (never substituted with synthetic data).
+  enabled: false
+  duration_sec: 45
+  poll_interval_sec: 3
+  traffic_hosts:
+    - "h2"
+    - "h3"
+    - "h4"
+    - "h5"
+  target_ip: "10.0.0.9"
+  secondary_target_ip: "10.0.0.1"
+  manage_ryu: false
+
+feature_processing:
+  window_sec: 3.0
+  train_ratio: 0.60
+  val_ratio: 0.20
+  test_ratio: 0.20
+  run_trust_check: true
+
+reproducibility:
+  deterministic_seed: true
+  record_environment: true
+  strict_validation: false

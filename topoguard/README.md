@@ -211,3 +211,62 @@ This evaluates clean vs PGD/mimicry/low-and-slow accuracy on real held-out test 
 ```bash
 python3 -m ml.evaluate --csv data/flows_raw.csv --shap
 ```
+
+---
+
+## Reproducible Research & Evaluation Framework (Stages A–D)
+
+The research evaluation framework strictly separates **Measured** (`real_telemetry`), **Benchmark-Derived** (`benchmark`), **Synthetic** (`synthetic`), and **Simulated** data across every manifest and report. No operational DDoS or packet-flooding tools are used.
+
+### Stage A — Dataset Ingestion, Synthetic Features & Validation
+- `ml/feature_mapping.py` — Canonical 23-column SDN + provenance schema.
+- `ml/dataset_ingestion.py` — Ingests `cic_ids2017`, `cic_ddos2019`, `unsw_nb15`, `insdn`, and `ryu_monitor` CSVs while preserving original timestamps and ground-truth labels.
+- `ml/synthetic_features.py` — Deterministic offline tabular feature generator across 5 controlled defensive patterns (`normal`, `high_volume`, `low_rate_distributed`, `suspicious_identity`, `unusual_traffic`).
+- `ml/dataset_validator.py` — Audits schema, missing values, duplicates, types, label consistency, and provenance integrity.
+
+### Stage B — Reproducible Experiment Runner (`experiments/run_experiments.py`)
+```bash
+cd topoguard
+
+# Small 3-switch topology (seed=42)
+python3 -m experiments.run_experiments --config experiments/configs/small.yaml --strict
+
+# Medium 4-switch topology (seed=1042)
+python3 -m experiments.run_experiments --config experiments/configs/medium.yaml --strict
+
+# Authorized local benchmark dataset (CIC-IDS2017 / CIC-DDoS2019 / UNSW-NB15 / InSDN)
+python3 -m experiments.run_experiments \
+  --config experiments/configs/small.yaml \
+  --source benchmark \
+  --benchmark-input /path/to/dataset.csv \
+  --benchmark-format cic_ids2017 \
+  --strict
+
+# Genuine benign Mininet + Ryu capture (Ubuntu/WSL2 with sudo + Ryu running)
+sudo python3 -m experiments.run_experiments \
+  --config experiments/configs/small.yaml \
+  --source live_benign \
+  --enable-live-collection \
+  --strict
+```
+
+### Stage C — Multi-Seed Baselines, Ablations & Controlled Robustness (`experiments/run_evaluation.py`)
+```bash
+cd topoguard
+python3 -m experiments.run_evaluation \
+  --run-dir data/runs/<run_id> \
+  --seeds 42 1042 2042
+```
+Evaluates `RuleBasedThreshold`, `LogisticRegression`, `TrustAwareLinear`, plus optional `RandomForest`, `PlainGCN`, `TopoGuardGAT_NoTrust` (ablation), and `TopoGuardGAT_Full` (when `requirements-ml.txt` + PyTorch/PyG are installed) on the exact same chronological 60/20/20 split, writing `evaluation_summary.json`, `comparison_table.csv`, and `comparison_report.md` into `<run_id>/results/`.
+
+### Stage D — FastAPI & React Dashboard Ledger
+- `GET /api/experiments/runs` — Lists saved Stage B/C runs from `data/runs/`.
+- `GET /api/experiments/runs/{run_id}` — Returns `manifest.json`, `validation_report.json`, and `evaluation_summary.json`.
+- `POST /api/experiments/run` — Triggers a safe offline Stage B + Stage C run and surfaces verified provenance, validation status, and multi-seed benchmarks in the React dashboard **Reports** tab.
+
+### Automated Verification Suite
+```bash
+cd topoguard
+python3 -m unittest discover -s tests -v
+```
+
