@@ -128,7 +128,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
           </p>
         </div>
 
-        <div className="h-[260px] w-full min-w-0">
+        <div className="h-65 w-full min-w-0">
           {beforeAfterData.length === 0 ? (
             <div className="flex h-full items-center justify-center rounded-xl border border-[#1A1A1A] bg-[#070707] text-xs text-[#B5B5B5]">
               No recorded incidents yet.
@@ -180,7 +180,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({ snapshot, onNotify }) =>
         </p>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+          <table className="w-full min-w-185 border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#1F1F1F] text-[#B5B5B5]">
                 <th className="py-3 pr-3 font-semibold">Incident ID</th>

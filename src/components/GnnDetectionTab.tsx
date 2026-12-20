@@ -215,7 +215,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+          <table className="w-full min-w-195 border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#1F1F1F] text-[#B5B5B5]">
                 <th className="py-3 pr-4 font-semibold">
@@ -339,7 +339,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+          <table className="w-full min-w-180 border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#1F1F1F] text-[#B5B5B5]">
                 <th className="py-3 pr-4 font-semibold">Model Architecture</th>
@@ -468,7 +468,7 @@ export const GnnDetectionTab: React.FC<GnnDetectionTabProps> = ({ snapshot }) =>
             </span>
           </div>
 
-          <div className="h-[250px] w-full">
+          <div className="h-62.5 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={SIMULATED_ROC_CURVE}

@@ -229,7 +229,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+            <table className="w-full min-w-150 border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1F1F1F] text-[#B5B5B5]">
                   <th className="py-2.5 pr-3 font-semibold">Host / IP</th>
@@ -309,7 +309,7 @@ export const RobustnessTrustTab: React.FC<RobustnessTrustTabProps> = ({
             </p>
           </div>
 
-          <div className="h-[310px] w-full">
+          <div className="h-77.5 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={CLEAN_VS_ADVERSARIAL_COMPARISON}

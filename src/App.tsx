@@ -631,7 +631,7 @@ export default function App() {
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-400 w-full mx-auto">
           {simError && (
             <div className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-[#D93852] bg-[#180A0D] p-4 text-xs text-white">
               <span>{simError}</span>

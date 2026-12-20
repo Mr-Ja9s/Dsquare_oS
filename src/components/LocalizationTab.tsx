@@ -141,7 +141,7 @@ export const LocalizationTab: React.FC<LocalizationTabProps> = ({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+            <table className="w-full min-w-130 border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#1F1F1F] text-[#B5B5B5]">
                   <th className="py-2.5 pr-2 font-semibold">Rank</th>

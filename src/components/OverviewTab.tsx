@@ -50,7 +50,7 @@ const RiskGauge: React.FC<{ score: number; state: SystemLifecycleState }> = ({
 
   return (
     <div className="flex flex-col items-center justify-center pt-2">
-      <svg viewBox="0 0 220 128" className="w-full max-w-[260px]" aria-label={`Attack risk score ${clamped} out of 100`}>
+      <svg viewBox="0 0 220 128" className="w-full max-w-65" aria-label={`Attack risk score ${clamped} out of 100`}>
         {/* Background Arc */}
         <path
           d="M 26 110 A 84 84 0 0 1 194 110"
@@ -301,7 +301,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
           </div>
 
-          <div className="h-[270px] w-full">
+          <div className="h-67.5 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
                 data={snapshot.trafficHistory.map((d) => ({

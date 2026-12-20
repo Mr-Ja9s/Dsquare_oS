@@ -214,7 +214,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
       </div>
 
       {/* SVG Canvas */}
-      <div className={`w-full ${compact ? 'h-[380px]' : 'h-[480px] lg:h-[530px]'}`}>
+      <div className={`w-full ${compact ? 'h-95' : 'h-120 lg:h-132.5'}`}>
         <svg
           ref={svgRef}
           viewBox={`${minX} ${minY} ${viewW} ${viewH}`}

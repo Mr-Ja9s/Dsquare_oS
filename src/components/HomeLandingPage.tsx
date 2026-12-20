@@ -422,7 +422,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
     <div className="min-h-screen bg-black text-white">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-40 border-b border-[#1F1F1F] bg-black/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-8 px-6">
+        <div className="mx-auto flex h-16 max-w-330 items-center justify-between gap-8 px-6">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href="#top"
@@ -478,7 +478,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
 
       <main id="top">
         {/* 1. Hero Section: Clear Human Value Prop + Dual-Mode Interactive Stage */}
-        <section className="mx-auto max-w-[1320px] px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
+        <section className="mx-auto max-w-330 px-6 pt-12 pb-16 lg:pt-16 lg:pb-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch">
             {/* Left Copy Column */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
@@ -530,7 +530,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                 onMouseMove={handleHeroMouseMove}
                 onMouseLeave={handleHeroMouseLeave}
                 style={{ perspective: 1100 }}
-                className="relative flex-1 min-h-[360px] lg:min-h-[450px] rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] overflow-hidden"
+                className="relative flex-1 min-h-90 lg:min-h-112.5 rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] overflow-hidden"
               >
                 <motion.div
                   style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
@@ -604,10 +604,10 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                         className={`absolute -translate-x-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full border transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                           isRed
                             ? isSelected
-                              ? 'scale-[1.15] border-white bg-[#D93852] glow-red'
+                              ? 'scale-115 border-white bg-[#D93852] glow-red'
                               : 'border-[#D93852] bg-[#8F162B]/85 hover:scale-110'
                             : isSelected
-                            ? 'scale-[1.15] border-white bg-[#3BB78F] glow-green'
+                            ? 'scale-115 border-white bg-[#3BB78F] glow-green'
                             : 'border-[#3BB78F] bg-[#145943]/85 hover:scale-110'
                         }`}
                       >
@@ -687,7 +687,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
           id="realworld"
           className="border-t border-[#1F1F1F] bg-[#050505] py-16"
         >
-          <div className="mx-auto max-w-[1320px] px-6">
+          <div className="mx-auto max-w-330 px-6">
             <div className="max-w-2xl">
               <p className="text-xs font-medium text-[#3BB78F]">
                 Built for Real Network Environments
@@ -707,7 +707,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   <ResilientMedia
                     src="/src/assets/images/realworld_soc_operations_1797679526257.jpg"
                     alt="Security operations analysts monitoring SDN topology maps and DDoS alert curves on multi-display workstations"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-103"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
@@ -738,7 +738,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   <ResilientMedia
                     src="/src/assets/images/realworld_datacenter_switches_1797679527786.jpg"
                     alt="Enterprise data center rack with OpenFlow switches, neatly routed fiber cables, green port LEDs, and a crimson alert port"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-103"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#D93852]">
@@ -770,7 +770,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   <ResilientMedia
                     src="/src/assets/images/realworld_network_engineer_1797679529095.jpg"
                     alt="Network security engineer seated at a dark workstation verifying live SDN topology and traffic status"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-103"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
@@ -799,7 +799,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                   <ResilientMedia
                     src="/src/assets/images/realworld_fiber_backbone_1797679528048.jpg"
                     alt="Close-up of enterprise core network switch chassis and high-speed SFP fiber-optic backbone transceivers"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-103"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
                   <p className="absolute bottom-3.5 left-4 text-xs font-medium text-[#3BB78F]">
@@ -830,7 +830,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
 
         {/* 3. Interactive 4-Stage Visual Architecture Walkthrough */}
         <section id="walkthrough" className="border-t border-[#1F1F1F] bg-black py-16">
-          <div className="mx-auto max-w-[1320px] px-6">
+          <div className="mx-auto max-w-330 px-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
                 <p className="text-xs font-medium text-[#3BB78F]">
@@ -862,7 +862,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
 
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
               {/* Visual Stage */}
-              <div className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] min-h-[360px] sm:min-h-[440px]">
+              <div className="lg:col-span-8 relative overflow-hidden rounded-2xl border border-[#1F1F1F] bg-[#0A0A0A] min-h-90 sm:min-h-110">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentChapter.id}
@@ -870,7 +870,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.99 }}
                     transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative h-full w-full min-h-[360px] sm:min-h-[440px]"
+                    className="relative h-full w-full min-h-90 sm:min-h-110"
                   >
                     <ResilientMedia
                       src={currentChapter.image}
@@ -986,7 +986,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
           id="guide"
           className="border-t border-[#1F1F1F] bg-[#050505] py-16"
         >
-          <div className="mx-auto max-w-[1320px] px-6">
+          <div className="mx-auto max-w-330 px-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <p className="text-xs font-medium text-[#3BB78F]">
@@ -1253,7 +1253,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
           ref={authSectionRef}
           className="border-t border-[#1F1F1F] bg-black py-16"
         >
-          <div className="mx-auto max-w-[1320px] px-6">
+          <div className="mx-auto max-w-330 px-6">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
               {/* Left: Plain-English Security & Access Overview */}
               <div className="lg:col-span-6 space-y-6">
@@ -1477,7 +1477,7 @@ export const HomeLandingPage: React.FC<HomeLandingPageProps> = ({
 
       {/* Quiet Footer */}
       <footer className="border-t border-[#1F1F1F] bg-black py-8">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-6 text-xs text-[#B5B5B5] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-330 flex-col gap-3 px-6 text-xs text-[#B5B5B5] sm:flex-row sm:items-center sm:justify-between">
           <span>TopoGuard-SDN · Topology-Aware SDN Security Console</span>
           <div className="flex flex-wrap items-center gap-4">
             <a href="#realworld" className="hover:text-white transition-colors">
